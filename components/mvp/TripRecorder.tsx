@@ -11,13 +11,13 @@ import { haversineKm } from "@/lib/mvp/scoring";
 import type { GpsPoint, Trip } from "@/lib/mvp/types";
 
 const demoSteps = [
-  "Vehicle verified",
-  "Trip started",
-  "Journey recorded",
-  "Safety analysed",
-  "XP calculation explained",
-  "Reward eligibility checked",
-  "Preview saved · no XP credited",
+  "Demo vehicle ready",
+  "Simulation started",
+  "Illustrative route generated",
+  "Synthetic safety score shown",
+  "XP estimate explained",
+  "No reward points issued",
+  "Preview saved · no account progress",
 ];
 
 export function TripRecorder() {
@@ -187,20 +187,20 @@ export function TripRecorder() {
       <section className="mvp-trip-control-panel">
         <div className="mvp-mode-switch" role="tablist" aria-label="Trip mode">
           <button className={mode === "simulation" ? "active" : ""} onClick={() => !recording && setMode("simulation")}><Play size={17} /> Presentation simulation</button>
-          <button className={mode === "gps" ? "active" : ""} onClick={() => setMode("gps")}><LocateFixed size={17} /> Live browser GPS</button>
+          <button className={mode === "gps" ? "active" : ""} onClick={() => setMode("gps")}><LocateFixed size={17} /> Browser GPS preview</button>
         </div>
 
         {mode === "simulation" ? (
           <div className="mvp-simulation-panel">
-            <span className="mvp-panel-kicker"><Zap size={16} /> Reliable team demo</span>
-            <h2>Prove the complete product loop in seconds.</h2>
+            <span className="mvp-panel-kicker"><Zap size={16} /> Presentation-only simulation</span>
+            <h2>Explore the shared XP rules in seconds.</h2>
             <p>This is a presentation-only scenario using the Android XP_RULESET_V1 preview formula. It does not update account XP, streaks, rankings or redeemable rewards.</p>
             <div className="mvp-simulation-presets">
               <button disabled={busy || demoStep >= 0} onClick={() => runSimulation("safe_city")}>
-                <ShieldPreset icon={<CheckCircle2 />} title="Safe city trip" detail="8.4 km · 97 score · XP explained" />
+                <ShieldPreset icon={<CheckCircle2 />} title="Safe-city scenario" detail="8.4 km · synthetic 97/100 · XP estimate" />
               </button>
               <button disabled={busy || demoStep >= 0} onClick={() => runSimulation("mixed_city")}>
-                <ShieldPreset icon={<AlertTriangle />} title="Mixed city trip" detail="10.7 km · 88 score · XP explained" />
+                <ShieldPreset icon={<AlertTriangle />} title="Mixed-city scenario" detail="10.7 km · synthetic 88/100 · XP estimate" />
               </button>
             </div>
             {demoStep >= 0 && (
@@ -215,8 +215,8 @@ export function TripRecorder() {
           </div>
         ) : (
           <div className="mvp-gps-panel">
-            <span className="mvp-panel-kicker"><Radio size={16} /> Live trip recorder</span>
-            <h2>{recording ? "Trip recording is active." : "Turn your phone into the first CrediSafe sensor."}</h2>
+            <span className="mvp-panel-kicker"><Radio size={16} /> Browser GPS route preview</span>
+            <h2>{recording ? "Browser route preview is active." : "Preview route tracking in your browser."}</h2>
             <p>{recording ? "Keep Safari visible and the screen unlocked. Browser GPS can pause when backgrounded; Android is required for full telematics." : "Browser GPS is foreground-only and does not use Android Rules Engine v2. Your web journey is a limited preview."}</p>
             {interrupted && <div className="mvp-inline-error" role="status"><AlertTriangle size={18}/><span>The interrupted partial recording was discarded. Start a new trip.</span></div>}
 
@@ -234,7 +234,7 @@ export function TripRecorder() {
             </div>
 
             {!recording ? (
-              <button className="mvp-button primary large" disabled={busy || !gpsSupported} onClick={startGps}><Play size={18} /> Start live trip</button>
+              <button className="mvp-button primary large" disabled={busy || !gpsSupported} onClick={startGps}><Play size={18} /> Start browser preview</button>
             ) : (
               <button className="mvp-button danger large" disabled={busy} onClick={stopGps}><Square size={18} /> Stop and save preview</button>
             )}
@@ -260,7 +260,7 @@ export function TripRecorder() {
           <div><span>Harsh-motion evidence</span><strong>Android only</strong></div>
           <div><span>Posted road speed limits</span><strong>Not verified in web</strong></div>
           <div><span>Web-GPS XP and reward points</span><strong>Not issued</strong></div>
-          <small>This browser experience is a GPS journey preview. Android Beta 4.1 offers the fuller confidence-aware telematics pilot.</small>
+          <small>This browser experience is a GPS route preview only. The linked Android Beta 4.2 build records motion evidence and receives server-validated journey decisions.</small>
         </div>
       </aside>
 
