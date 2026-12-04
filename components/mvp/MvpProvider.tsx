@@ -195,28 +195,9 @@ export function MvpProvider({ children }: { children: ReactNode }) {
   }, "Vehicle added"), [configured, refresh, run]);
 
   const claimReward = useCallback((rewardId: string) => run(async () => {
-    // Web rewards are presentation samples only. The website does not consume
-    // or mint the Android server-authoritative reward ledger.
-    if (configured) throw new Error("Web reward redemption is not connected to the verified Android rewards ledger yet.");
-
-    const reward = snapshot.rewards.find((item) => item.id === rewardId);
-    if (!reward) throw new Error("Reward not found");
-    if (snapshot.profile.rewardPoints < reward.pointsCost) throw new Error("Not enough reward points yet");
-    const claim: RewardClaim = {
-      id: crypto.randomUUID(),
-      rewardId: reward.id,
-      rewardTitle: reward.title,
-      pointsSpent: reward.pointsCost,
-      voucherCode: `CS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-      status: "claimed",
-      createdAt: new Date().toISOString(),
-    };
-    setSnapshot((current) => ({
-      ...current,
-      profile: { ...current.profile, rewardPoints: current.profile.rewardPoints - reward.pointsCost },
-      claims: [claim, ...current.claims],
-    }));
-  }, "Reward claimed"), [configured, refresh, run]);
+    void rewardId;
+    throw new Error("Website reward redemption is disabled until this account uses the Android verified rewards ledger.");
+  }), [run]);
 
   const updateProfile = useCallback((input: { fullName: string; city: string }) => run(async () => {
     if (configured) {
