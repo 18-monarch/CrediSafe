@@ -6,7 +6,7 @@ import { calculateGpsTrip, createSimulatedTrip } from "@/lib/mvp/scoring";
 import type { GpsPoint, MvpSnapshot, RewardClaim, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-const STORAGE_KEY = "credisafe:mvp:v1";
+const STORAGE_KEY = "credisafe:mvp:v2";
 
 interface AddVehicleInput {
   registrationNumber: string;
@@ -195,13 +195,6 @@ export function MvpProvider({ children }: { children: ReactNode }) {
     // Web rewards are presentation samples only. The website does not consume
     // or mint the Android server-authoritative reward ledger.
     if (configured) throw new Error("Web reward redemption is not connected to the verified Android rewards ledger yet.");
-    if (configured) {
-      const response = await fetch(`/api/rewards/${rewardId}/claim`, { method: "POST" });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Could not claim reward");
-      await refresh();
-      return;
-    }
 
     const reward = snapshot.rewards.find((item) => item.id === rewardId);
     if (!reward) throw new Error("Reward not found");
