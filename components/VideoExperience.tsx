@@ -6,9 +6,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 
 const chapters = [
-  { id: "hero", label: "Vision" },
+  { id: "hero", label: "Overview" },
   { id: "journey", label: "Journey" },
-  { id: "progression", label: "Verification" },
+  { id: "progression", label: "Progress" },
   { id: "rewards", label: "Rewards" },
   { id: "leaderboard", label: "Recognition" },
   { id: "integrations", label: "Integrations" },

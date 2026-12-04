@@ -1,58 +1,43 @@
-# Backend Setup
+# Backend Setup and Data Boundaries
 
-## Architecture
+## Two separate backend systems
 
-- **Next.js App Router:** frontend, protected pages and Route Handlers
-- **Supabase Auth:** email/password identity and cookie-based sessions
-- **Supabase PostgreSQL:** profiles, vehicles, trips, GPS points, XP, rewards and claims
-- **Postgres RPC functions:** atomic trip settlement and reward claiming
-- **Row Level Security:** users can access their own private records
+CrediSafe has two complementary but separate backend systems:
 
-## Setup
+- **Website:** Next.js with Supabase Auth and Supabase PostgreSQL for website identity, profile and vehicle records.
+- **Android:** Express/TypeScript API with Neon PostgreSQL for Android sessions, journeys, telemetry, validation, confirmed XP and reward ledgers.
 
-1. Create a new Supabase project.
-2. Run `supabase/migrations/202606210001_credisafe_mvp.sql`.
-3. Run `supabase/migrations/202606250002_video_analysis.sql`.
-4. Run `supabase/migrations/202606250003_xp_engine_v2.sql`.
-5. Copy `.env.example` to `.env.local`.
-6. Insert the project URL and publishable key.
-7. In Supabase Auth settings, add local and deployed URLs:
-   - `http://localhost:3000/auth/callback`
-   - `https://your-domain.com/auth/callback`
-8. Start the project.
+The website is not the Android driving backend. Its browser GPS route preview is session-only and does not persist a new trip or update a score, XP, streak or reward.
 
-## Database flow
+## Website Supabase setup
 
-`record_trip_result(...)` performs the important settlement in one database transaction:
+1. Create or select the Supabase project used by the website.
+2. Review the migrations under `supabase/migrations/` and apply the required forward migrations in order using the project's database migration process.
+3. Keep historical migrations unchanged after they have been applied. The repository retains legacy migration history for audit and upgrade compatibility; the retired video-analysis migration does not mean video verification remains an active product capability.
+4. Copy `.env.example` to `.env.local` and set:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable/anon key only; never a service-role secret)
+   - `NEXT_PUBLIC_SITE_URL` (canonical website origin)
+5. In Supabase Authentication → URL Configuration, add the canonical website callback and confirmation routes. For local work, include `http://localhost:3000/auth/callback`.
+6. Start the website and verify registration, email confirmation, login, password recovery, profile reads and vehicle reads.
 
-- inserts the trip
-- calculates the new streak state
-- adds lifetime XP
-- adds spendable reward points
-- updates the level
-- writes an XP transaction
+The current website must fail closed when Supabase is missing or a user cannot be authenticated. Do not restore local demo users, fake vehicle records or a browser LocalStorage data backend.
 
-`claim_reward(...)` checks the point balance, subtracts points and creates a unique prototype voucher atomically.
+## Website data restrictions
 
-## Local demo mode
+- Profile and vehicle records are loaded for the signed-in Supabase user.
+- Browser GPS is measured in the foreground and kept in the current page session only.
+- New browser GPS route captures are not persisted or submitted to the legacy trip-settlement RPC.
+- Website XP and reward writes are disabled. Do not call legacy XP/reward RPCs from new web features.
+- The website does not read Android balances because there is no verified account-link mapping.
 
-When environment variables are missing, the product uses browser LocalStorage. This mode is for demonstrations only and is visibly labelled. Adding Supabase variables automatically switches the product to the real backend.
+A GitHub merge does not apply SQL to a deployed Supabase project. Review and apply any required migration explicitly, and retain existing database rows and applied migration history.
 
----
+## Android backend setup
 
-## Python vision service
+The authoritative Android backend has its own setup guide, environment template, API contract and database migrations in the Android repository:
 
-Install Tesseract OCR, create a Python virtual environment, then install:
+- [Android backend README](https://github.com/18-monarch/CrediSafeAndroid/blob/main/backend/README.md)
+- [Android API contract](https://github.com/18-monarch/CrediSafeAndroid/blob/main/backend/API_CONTRACT.md)
 
-```powershell
-pip install -r vision_service\requirements.txt
-```
-
-Add `VISION_SERVICE_URL` and `VISION_API_KEY` to `.env.local`, then start Python with:
-
-```powershell
-$env:VISION_API_KEY="your-shared-secret"
-npm run dev:vision
-```
-
-The web app and Python service must use the same secret.
+It requires a Neon-compatible PostgreSQL connection and a strong server-only JWT secret. Its server performs trip validation and writes the authoritative XP/reward ledger. Do not point the website's Supabase identity directly at Android tables or infer account equivalence from matching email addresses.

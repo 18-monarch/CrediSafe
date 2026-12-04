@@ -1,37 +1,34 @@
 # Deployment Notes
 
-## Next.js
+## Website
 
-Deploy the repository to a Node/Next.js host. Add:
+The Next.js website is deployed independently from the Android API. Deploy the website repository to its configured Vercel project and set the Supabase values from `.env.example` in the correct Vercel environments:
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
-VISION_SERVICE_URL=https://your-python-service.example
-VISION_API_KEY=the-same-secret-used-by-python
-VISION_MAX_UPLOAD_MB=25
-```
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_SITE_URL`
 
-## Python vision service
+The optional team operations view additionally requires the allowlist, MFA requirement and matching server-only `CREDISAFE_ADMIN_BRIDGE_SECRET` values described in `docs/WEB_PLATFORM_V3.md`. Never expose server secrets with a `NEXT_PUBLIC_` prefix.
 
-Build `vision_service/Dockerfile` from the repository root. Set:
+The website has no PWA manifest, install prompt, offline application cache or active service-worker registration. A small one-time legacy cleanup unregisters the previous CrediSafe service worker and removes its old cache on the next visit. The remaining `public/sw.js` is only a decommission script so previously registered browsers can retire the old worker; it has no fetch/cache handler.
 
-```env
-VISION_API_KEY=the-same-secret-used-by-nextjs
-VISION_MAX_UPLOAD_MB=25
-VISION_MAX_SAMPLED_FRAMES=120
-```
+## Android API
 
-The container installs Tesseract and deletes each temporary upload after analysis.
+The authoritative Android API is a separate Express/TypeScript service deployed independently (currently configured for Render) and backed by Neon PostgreSQL. Its environment and migration instructions live in the Android repository:
 
-## Important MVP limit
+- [Android backend README](https://github.com/18-monarch/CrediSafeAndroid/blob/main/backend/README.md)
+- [Android API contract](https://github.com/18-monarch/CrediSafeAndroid/blob/main/backend/API_CONTRACT.md)
 
-The current Next.js route proxies the uploaded file to Python. This is appropriate for controlled short funding-demo clips, but serverless platforms may enforce request-size and execution-time limits.
+The API owns Android authentication, trip and telemetry ingestion, server-side safety validation, confirmed XP and reward ledgers. Deploying the website does not deploy the Android backend and does not unify the two account systems.
 
-Before a large public pilot, change the flow to:
+## Release checks
 
-```text
-browser → private object storage → queued job → Python worker → callback/database
-```
+1. Run the website tests, TypeScript check and production build.
+2. Verify Supabase Auth redirect URLs match the deployed website origin.
+3. Verify the website shows explicit unavailable states when Supabase is not configured.
+4. Verify there are no PWA prompts, manifest links or active CrediSafe service-worker registrations.
+5. Verify Android API health and database connectivity separately.
+6. Test an Android journey through upload, server validation and one-time ledger finalization on a physical device.
+7. Confirm the Android and website identities remain separate until explicit account linking is delivered.
 
-That removes serverless upload limits and makes long-running analysis reliable.
+A GitHub merge or green CI run is not proof that Vercel, Render, Supabase or Neon have all deployed/applied their respective changes.

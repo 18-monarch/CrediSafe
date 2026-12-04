@@ -5,6 +5,8 @@ The public homepage uses two intentional compositions:
 - **Desktop:** the cinematic, scroll-synchronised automotive presentation.
 - **Mobile and tablet:** a native-scroll product story designed for touch, readability and fast comprehension.
 
+The driving footage is a presentation asset only. It is not captured from users, uploaded for analysis, or used for vehicle/video verification.
+
 ## Mobile structure
 
 1. Product and Android telematics introduction
@@ -24,9 +26,9 @@ The public homepage uses two intentional compositions:
 - Replaced compressed full-screen chapters with clean vertical sections and progressive disclosure.
 - Removed synthetic score, XP, reward and progression examples.
 - Removed invented partner offers and unsupported ranking claims.
-- Kept current capabilities separate from future integrations.
-- Kept video observations reviewable and explicitly separate from automatic scoring.
-- Improved safe-area padding, touch targets, typography and small-screen spacing.
+- Clearly distinguishes Android-confirmed progress from the separate website account and browser GPS preview.
+- Browser GPS route measurements remain in the visible page session only; no verified result or reward is generated.
+- No PWA install prompt, offline shell or website service-worker feature is offered.
 
 ## Breakpoint
 

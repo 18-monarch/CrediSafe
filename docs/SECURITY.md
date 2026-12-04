@@ -1,43 +1,46 @@
 # Security and Privacy Notes
 
-## Implemented
+## Website security controls
 
-- Supabase cookie-based authentication
-- Protected `/app` routes when Supabase is configured
-- Server-side user verification in every write endpoint
-- Zod validation for request payloads
-- Row Level Security on every user-data table
-- Ownership checks for vehicles and GPS points
-- Database functions verify `auth.uid()`
-- Publishable key only in the browser
-- No service or secret key shipped to the client
-- Atomic trip settlement and reward claiming
+The current website uses:
 
-## GPS privacy
+- Supabase cookie-based authentication for private account pages;
+- server-side Supabase user verification for protected website API routes;
+- Zod validation for profile and vehicle writes;
+- owner scoping for profile, vehicle and trip reads;
+- Supabase Row Level Security as the database access boundary;
+- the Supabase publishable key in browser code, never a service-role or secret key;
+- fail-closed behaviour when required Supabase configuration or authenticated account data is unavailable.
 
-- Location is requested only when the user starts a live trip.
-- `clearWatch` stops collection when the trip ends or the component unmounts.
-- Raw GPS points are tied to the authenticated user and trip.
-- The MVP does not continuously monitor background location.
+The browser GPS route preview requires explicit browser location permission and an active, visible page. A hidden/backgrounded page interrupts recording and discards the partial capture. New browser captures remain session-only and are not persisted to Supabase or sent to a legacy XP settlement function.
 
-## Before production
+## Android security boundary
 
-- Add rate limiting to write endpoints.
-- Add retention and trip-deletion controls.
-- Complete a privacy policy and consent review.
-- Add abuse detection for synthetic GPS data.
-- Review local transport, rewards and insurance regulations.
-- Perform a third-party security review before handling partner data.
+The Android application authenticates against its separate API. The Express/TypeScript backend verifies bearer sessions and trip ownership before accepting trip, event and telemetry operations. Compressed telemetry is checked for payload size, SHA-256 integrity, sample count and timestamp consistency before server-side evidence reconstruction.
 
----
+The Android backend, not the browser or phone-side preview, confirms XP and reward points. Confirmed trip and ledger updates are committed transactionally and duplicate finalization must not issue a second award.
 
-## Video-verification security
+## Cross-platform identity
 
-- The browser uploads through the authenticated Next.js route, not directly to an unprotected Python endpoint.
-- Next.js validates the selected trip and vehicle belong to the authenticated user.
-- Next.js and Python share a private `VISION_API_KEY`.
-- Uploads are limited to short supported video files.
-- Python writes to a temporary file and deletes it after analysis.
-- Supabase RLS restricts analysis and detection rows to their owner.
-- A video plate match is stored as `video_matched`, not official `verified`.
-- The service never credits XP or rewards from OCR detections.
+- Website identities are stored in Supabase Auth.
+- Android identities are managed by the Android API and stored in Neon.
+- A matching email address is not a verified account-link mechanism.
+- Never expose Android ledger details through the website until explicit, verified account linking and authorization have been implemented.
+- The optional operations bridge is restricted, read-only and requires its own allowlist, MFA assurance and server-only shared secret.
+
+## Data minimization and safe operations
+
+- Do not log passwords, refresh tokens, session cookies, private GPS tracks or raw sensor payloads.
+- Do not store new browser GPS captures as verified journeys.
+- Do not expose raw GPS coordinates or telemetry to ordinary website users through admin summaries.
+- Keep unknown/untrusted road-speed-limit evidence from creating overspeed penalties.
+- Preserve applied database migration history and user records; review forward migrations before applying them.
+- Video verification and computer-vision analysis are not active product services.
+
+## Before a wider public pilot
+
+- Complete and publish a privacy notice, consent language, retention schedule and deletion workflow.
+- Test account isolation across both independent identity systems.
+- Perform physical-device telemetry validation across supported Android vendors.
+- Review rate limits, operational monitoring and abuse handling on deployed services.
+- Obtain an independent security review before handling partner or regulated data.

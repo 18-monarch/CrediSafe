@@ -12,7 +12,7 @@ Vercel project `credi-safe` should have these values in Production and Preview:
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the publishable/anon key ONLY.
   Never use a Supabase `service_role` or `sb_secret_...` value here.
 - `NEXT_PUBLIC_SITE_URL=https://credi-safe.vercel.app`: canonical website origin.
-- Existing Vision-service variables are unrelated to user authentication.
+- Video verification and computer-vision services are not part of the current product.
 
 The code checks the URL and rejects known server-only key formats. If Supabase
 settings are missing/malformed in production, the protected app now fails
@@ -78,7 +78,7 @@ Use a test account, not a real driver's account.
 - Test on a phone using the canonical HTTPS domain.
 - Confirm redirects preserve Supabase cookie rotations and that auth responses
   aren't cached.
-- Confirm service-worker caches never store login/signup/recovery/callback pages.
+- Confirm no CrediSafe service worker remains registered and old PWA caches are cleared by the one-time browser cleanup.
 - Check Supabase email delivery and rate limits if repeated requests fail.
 
 ## Known boundaries

@@ -1,74 +1,33 @@
-# CrediSafe Implementation Summary
+# CrediSafe Current Implementation Summary
 
-## Brand system
+This file records the current product boundaries. Older feature descriptions from the original prototype are superseded by this summary and the active product contract.
 
-- Official CrediSafe primary logo used in the public header, product navigation and authentication screens
-- Official icon used for browser metadata
-- Product-facing labels no longer include development-stage branding
+## Public website
 
-## Video intelligence
+- Next.js public product experience with distinct desktop cinematic and mobile-first homepage compositions.
+- The cinematic driving video is visual presentation only; it is not submitted as evidence or analyzed.
+- Supabase Auth for website registration, login and account recovery.
+- Authenticated website profile and user-entered vehicle management.
+- Optional browser GPS route measurement while the page is visible. New route measurements remain in the current page session and do not create persisted trips.
+- No local demo account, synthetic trip generation, simulated XP, fake voucher catalogue or placeholder leaderboard.
+- No PWA manifest, install prompt, offline application shell or active CrediSafe service-worker caching.
 
-The video pipeline now performs:
+## Android application and backend
 
-1. Dynamic frame sampling
-2. Blur and sharpness filtering
-3. Generic road-object detection using the included YOLO model
-4. Vehicle-guided number-plate candidate search
-5. Plate crop enhancement and perspective correction
-6. Multi-pass Tesseract OCR
-7. Indian registration-format correction and validation
-8. Multi-frame OCR voting
-9. Clear result classification:
-   - matched
-   - mismatch
-   - plate detected
-   - low confidence
-   - unreadable
-   - no plate
-10. Evidence-frame generation
-11. Visible road observations with confidence and review status
+- Native Kotlin application captures GPS and phone-motion evidence during a real journey.
+- Android API uses Express/TypeScript and Neon PostgreSQL.
+- The backend receives trips, events and compressed telemetry, reconstructs evidence, evaluates safety and finalizes confirmed XP/reward ledger entries.
+- The phone may display provisional estimates; the backend alone confirms account progression.
+- Confirmed ledger mutations are transactional and protected against duplicate trip finalization.
 
-## Observation scope
+## Platform separation
 
-Implemented:
+- Website accounts use Supabase; Android accounts use the Android API/Neon identity.
+- Identities, trip histories and reward ledgers are not unified.
+- The website does not calculate XP or display unlinked Android balances.
+- A future integration requires explicit, verified account linking and read-only access to the authoritative Android ledger.
 
-- cars, motorcycles, buses, trucks, bicycles and people
-- visible phone-object proximity to a person
-- visible traffic-light colour estimate
-- optional helmet-model observations
+## Out of scope
 
-Not inferred automatically:
-
-- red-light violations
-- lane violations
-- wrong-side driving
-- penalties or reward changes from video
-
-Those require validated specialised models and camera calibration.
-
-
-## XP Engine 2.0
-
-- Added a stored, visible XP breakdown for every trip
-- Added trip eligibility checks for distance, duration and GPS quality
-- Added XP components for completion, safety score, validated distance, clean trips, GPS quality and daily streaks
-- Added a 220 XP per-trip cap and a 50 XP distance cap
-- Corrected streak logic so the bonus is awarded only once per day
-- Ineligible trips no longer advance streaks
-- Separated lifetime XP from spendable reward points
-- Real GPS trips convert 50% of XP into reward points
-- Simulated trips do not create spendable reward points
-- Corrected level-progress calculation to measure progress within the current level
-- Added XP explanations to trip results, dashboard and trip history
-
-
-## Responsive public experience 3.2
-
-- Preserved the desktop cinematic scroll experience
-- Added a dedicated mobile and tablet homepage composition
-- Added a generated portrait automotive video asset and mobile poster
-- Disabled desktop video scrubbing and Lenis on touch layouts
-- Rebuilt the mobile hero around one message and one primary action
-- Added transparent XP proof, working product capabilities and pilot-readiness sections
-- Removed mobile HUD, chapter rail and overlay clutter
-- Improved mobile safe areas, touch targets, typography and content hierarchy
+- Video verification, plate OCR and computer-vision analysis.
+- Official vehicle-registry, FASTag, fuel or insurance partner integrations until provider access and agreements exist.
