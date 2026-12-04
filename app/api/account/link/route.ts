@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
@@ -18,7 +18,6 @@ function apiBaseUrl() {
 }
 
 function signature(secret: string, subject: string, timestamp: string, nonce: string, body: unknown) {
-  const { createHash } = require("node:crypto") as typeof import("node:crypto");
   const digest = createHash("sha256").update(JSON.stringify(body)).digest("hex");
   const canonical = ["POST", "/v1/web/link", subject, timestamp, nonce, digest].join("\n");
   return createHmac("sha256", secret).update(canonical).digest("hex");
@@ -40,7 +39,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter valid Android account credentials.", details: parsed.error.flatten() }, { status: 422 });
   }
 
-  const apiUrl = process.env.CREDISAFE_API_URL?.trim() || "https://credisafeandroid.onrender.com";
   const secret = process.env.CREDISAFE_WEB_LINK_SECRET ?? "";
   if (!secret || secret.length < 32) {
     return NextResponse.json({ error: "Account linking is not enabled on this deployment. Configure the secure website/API bridge first." }, { status: 503 });
