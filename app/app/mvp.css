@@ -227,6 +227,9 @@
 .mvp-live-metrics svg { margin-bottom:9px; color:var(--mvp-green); }
 .mvp-live-metrics strong { font-size:28px; letter-spacing:-.04em; }
 .mvp-live-metrics span { margin-top:3px; color:var(--mvp-muted); font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+.mvp-gps-panel { padding:48px 6px 10px; }
+.mvp-gps-panel h2 { max-width:720px; margin-top:13px; font-size:clamp(28px,3vw,44px); line-height:1.05; letter-spacing:-.045em; }
+.mvp-gps-panel > p { max-width:700px; margin-top:15px; color:var(--mvp-muted); font-size:13px; line-height:1.68; }
 .mvp-gps-status { display:flex; flex-wrap:wrap; gap:16px; margin:20px 0; color:var(--mvp-muted); font-size:10px; }
 .mvp-gps-status span { display:flex; align-items:center; gap:6px; }
 .mvp-gps-status i { width:7px; height:7px; border-radius:50%; background:#aab1b8; }
