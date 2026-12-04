@@ -1,4 +1,5 @@
-import { createHash, createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { createWebLinkSignature } from "@/lib/server/webBridgeSignature";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
@@ -22,11 +23,6 @@ function apiBaseUrl() {
   return value;
 }
 
-function signature(secret: string, subject: string, timestamp: string, nonce: string, body: unknown) {
-  const digest = createHash("sha256").update(JSON.stringify(body)).digest("hex");
-  const canonical = ["POST", "/v1/web/link", subject, timestamp, nonce, digest].join("\n");
-  return createHmac("sha256", secret).update(canonical).digest("hex");
-}
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
@@ -102,7 +98,13 @@ export async function POST(request: Request) {
     };
     const timestamp = String(Math.floor(Date.now() / 1000));
     const nonce = randomUUID();
-    const proof = signature(secret, auth.user.id, timestamp, nonce, body);
+    const proof = createWebLinkSignature({
+      secret,
+      subject: auth.user.id,
+      timestamp,
+      nonce,
+      body,
+    });
     const linkResponse = await fetch(`${apiBaseUrl().replace(/\/+$/, "")}/v1/web/link`, {
       method: "POST",
       headers: {
