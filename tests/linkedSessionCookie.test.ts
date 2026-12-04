@@ -19,7 +19,9 @@ test("linked Android session cookie round-trips with a server HMAC", () => {
 
 test("linked Android session cookie rejects tampering and the wrong server secret", () => {
   const encoded = encodeLinkedSessionCookie(session, secret);
-  const modified = encoded.replace("access-token", "changed");
+  const [payload, signature] = encoded.split(".");
+  const changedPayload = `${payload[0] === "a" ? "b" : "a"}${payload.slice(1)}`;
+  const modified = `${changedPayload}.${signature}`;
   assert.equal(decodeLinkedSessionCookie(modified, secret), null);
   assert.equal(decodeLinkedSessionCookie(encoded, "wrong-secret-with-at-least-32-characters"), null);
 });
