@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { decodeLinkedSessionCookie, encodeLinkedSessionCookie } from "@/lib/server/linkedSessionCookie";
 import { createWebRequestSignature } from "@/lib/server/webBridgeSignature";
 import { cookies } from "next/headers";
 
@@ -23,30 +24,11 @@ function apiBaseUrl() {
   return value;
 }
 
-function encodeSession(session: LinkedAndroidSession) {
-  return Buffer.from(JSON.stringify(session), "utf8").toString("base64url");
-}
-
-function decodeSession(value: string): LinkedAndroidSession | null {
-  try {
-    const parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as Partial<LinkedAndroidSession>;
-    if (
-      typeof parsed.supabaseUserId !== "string" ||
-      typeof parsed.androidUserId !== "string" ||
-      typeof parsed.deviceId !== "string" ||
-      typeof parsed.accessToken !== "string" ||
-      typeof parsed.refreshToken !== "string" ||
-      typeof parsed.accessExpiresAt !== "number"
-    ) return null;
-    return parsed as LinkedAndroidSession;
-  } catch {
-    return null;
-  }
-}
 
 export async function saveLinkedAndroidSession(session: LinkedAndroidSession) {
   const store = await cookies();
-  store.set(COOKIE_NAME, encodeSession(session), {
+  const secret = process.env.CREDISAFE_WEB_LINK_SECRET ?? "";
+  store.set(COOKIE_NAME, encodeLinkedSessionCookie(session, secret), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -70,7 +52,8 @@ export async function readLinkedAndroidSession(expectedSupabaseUserId: string) {
   const store = await cookies();
   const raw = store.get(COOKIE_NAME)?.value;
   if (!raw) return null;
-  const session = decodeSession(raw);
+  const secret = process.env.CREDISAFE_WEB_LINK_SECRET ?? "";
+  const session = decodeLinkedSessionCookie(raw, secret);
   if (!session || session.supabaseUserId !== expectedSupabaseUserId) return null;
   return session;
 }
