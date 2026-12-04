@@ -23,7 +23,7 @@ export async function GET() {
       }
       const snapshot: MvpSnapshot = {
         profile: {
-          id: body.account.id,
+          id: '',
           fullName: body.account.name ?? "",
           city: body.account.city ?? "",
         },
