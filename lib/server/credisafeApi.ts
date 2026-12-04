@@ -1,4 +1,5 @@
-import { createHash, createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { createWebRequestSignature } from "@/lib/server/webBridgeSignature";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "credisafe_android_session";
@@ -113,11 +114,17 @@ function signedWebHeaders(
   headers.set("X-CrediSafe-Web-Subject", session.supabaseUserId);
   const timestamp = String(Math.floor(Date.now() / 1000));
   const nonce = randomUUID();
-  const digest = createHash("sha256").update(JSON.stringify(body ?? {})).digest("hex");
-  const canonical = [method.toUpperCase(), path, session.supabaseUserId, timestamp, nonce, digest].join("\n");
   const secret = process.env.CREDISAFE_WEB_LINK_SECRET ?? "";
   if (secret.length < 32) throw new Error("The secure CrediSafe website/API bridge is not configured.");
-  const signature = createHmac("sha256", secret).update(canonical).digest("hex");
+  const signature = createWebRequestSignature({
+    secret,
+    subject: session.supabaseUserId,
+    timestamp,
+    nonce,
+    method,
+    path,
+    body,
+  });
   headers.set("X-CrediSafe-Web-Timestamp", timestamp);
   headers.set("X-CrediSafe-Web-Nonce", nonce);
   headers.set("X-CrediSafe-Web-Signature", signature);
