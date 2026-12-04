@@ -67,7 +67,7 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       throw new Error(body.error ?? "Could not load your CrediSafe account data.");
     }
 
-    setSnapshot({ ...(body.data as MvpSnapshot), backendMode: "supabase" });
+    setSnapshot(body.data as MvpSnapshot);
     setReady(true);
     setMessage(null);
   }, [configured]);
