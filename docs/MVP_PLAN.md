@@ -1,60 +1,43 @@
-# CrediSafe MVP Plan
+# CrediSafe Product Plan
 
 ## Product objective
 
-Prove that one driver can complete a journey and receive a believable, explainable safety outcome.
+Operate a trustworthy road-safety product in which real driving evidence—not sample data or scripted journeys—determines confirmed progress.
 
-## Core success flow
+## Current product boundaries
 
-1. Driver creates an account.
-2. Driver adds a vehicle.
-3. Driver records a live GPS trip or runs a labelled simulation.
-4. The backend validates trip data.
-5. The scoring engine calculates distance, speed, events and safety score.
-6. XP and reward points are awarded.
-7. Driver level, streak and leaderboard rank are updated.
-8. The trip remains available in history.
-9. The driver can claim a simulated reward when enough points are available.
+### Android application
 
-## Phase 1 — included in this build
+- Native GPS and motion-sensor journey capture.
+- Local-first trip storage and interrupted-journey recovery.
+- Server upload and evidence validation.
+- Authoritative trip decisions and XP/reward ledgers.
+- Verified progress shown only after server confirmation.
 
-- Authentication and protected application routes
-- Profile and vehicle records
-- Simulation mode
-- Live browser GPS mode
-- Safety score v1
-- XP, streaks and levels
-- Rewards and claims
-- Leaderboard
-- Supabase persistence and RLS
-- Local zero-configuration fallback
+### Website companion
 
-## Phase 2 — test with users
+- Authenticated Supabase profile and vehicle records.
+- In-session browser GPS route measurement only; it is not persisted to account history.
+- Video upload, registration-plate analysis and reviewable observations.
+- No website XP calculation, streak progression, reward issuance or leaderboard ranking.
+- No local sample account or fallback demo dataset.
 
-- Test GPS trips on several Android and iOS devices
-- Tune accuracy filtering and event thresholds
-- Add route-map visualisation
-- Add trip deletion and privacy controls
-- Improve onboarding and permission education
-- Measure completion rate and repeat usage
+## Required before cross-platform progress appears on the website
 
-## Phase 3 — external integrations
+1. A formal account-linking flow between Supabase identity and Android/Neon identity.
+2. A read-only, authenticated bridge to the Android verified XP and reward ledgers.
+3. Server-side authorization and privacy review for all linked account reads.
+4. Tests proving that one account can never read another user's vehicles, trips, evidence or balances.
 
-- Vehicle verification partner
-- FASTag or toll partner
-- Fuel or charging partner
-- Insurance pilot
-- Official traffic-event data where legally available
+## Partner integrations
 
-## What is intentionally excluded now
+Vehicle-registry, FASTag, fuel, EV-charging and insurance services remain unavailable until official provider access and agreements exist. User-entered vehicle details and video plate matches must not be represented as official ownership verification.
 
-- Real cash payouts
-- Government-camera access
-- Official VAHAN/FASTag integration
-- Insurance underwriting decisions
-- Claims of accurate harsh braking from basic browser GPS
-- Complex AI models before enough labelled trip data exists
+## Acceptance criteria
 
-## MVP validation target
-
-A new user can sign up, add a vehicle, complete a trip, receive a score and XP, see reward progress, improve rank, and view the saved trip without manual database work.
+- An unconfigured website shows a clear connection error rather than sample records.
+- A new account starts with only its real authenticated profile and no invented vehicle or journey.
+- Route history contains actual browser GPS captures only.
+- Browser GPS never creates a safety score, XP or reward points.
+- The website does not display unlinked Android balances or ranks.
+- Video analysis results identify observations and uncertainty without automatic penalties.

@@ -1,28 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Gauge, LocateFixed, MapPin, Play, Radio, Route, Square, Zap } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Gauge,
+  LocateFixed,
+  MapPin,
+  Play,
+  Radio,
+  Route,
+  Square,
+} from "lucide-react";
 import { formatDuration } from "./Formatters";
 import { useMvp } from "./MvpProvider";
-import { ScoreRing } from "./UI";
-import { XpBreakdownCard } from "./XpBreakdown";
 import { haversineKm } from "@/lib/mvp/scoring";
 import type { GpsPoint, Trip } from "@/lib/mvp/types";
 
-const demoSteps = [
-  "Demo vehicle ready",
-  "Simulation started",
-  "Illustrative route generated",
-  "Synthetic safety score shown",
-  "XP estimate explained",
-  "No reward points issued",
-  "Preview saved · no account progress",
-];
-
 export function TripRecorder() {
-  const { snapshot, busy, simulateTrip, completeGpsTrip } = useMvp();
-  const [mode, setMode] = useState<"simulation" | "gps">("simulation");
+  const { snapshot, busy, completeGpsTrip } = useMvp();
   const [recording, setRecording] = useState(false);
   const [interrupted, setInterrupted] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -31,20 +27,19 @@ export function TripRecorder() {
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [pointCount, setPointCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<Trip | null>(null);
-  const [demoStep, setDemoStep] = useState(-1);
+  const [capturedRoute, setCapturedRoute] = useState<Trip | null>(null);
   const watchIdRef = useRef<number | null>(null);
   const timerRef = useRef<number | null>(null);
   const startedAtRef = useRef<string | null>(null);
   const pointsRef = useRef<GpsPoint[]>([]);
-  const demoTimersRef = useRef<number[]>([]);
 
-  const primaryVehicle = snapshot.vehicles.find((vehicle) => vehicle.isPrimary) ?? snapshot.vehicles[0];
-  const gpsSupported = typeof navigator === "undefined" ? true : "geolocation" in navigator;
+  const primaryVehicle =
+    snapshot.vehicles.find((vehicle) => vehicle.isPrimary) ?? snapshot.vehicles[0];
+  const gpsSupported =
+    typeof navigator === "undefined" ? true : "geolocation" in navigator;
 
   useEffect(() => () => cleanupGps(), []);
-  // Safari suspends browser geolocation when backgrounded or locked.
-  // Invalidate the partial journey instead of silently counting idle time.
+
   useEffect(() => {
     const stopOnBackground = () => {
       if (document.visibilityState !== "visible" && watchIdRef.current !== null) {
@@ -53,7 +48,7 @@ export function TripRecorder() {
         startedAtRef.current = null;
         setInterrupted(true);
         setRecording(false);
-        setError("Web GPS was interrupted when this page became hidden. For reliable records, keep Safari visible and start a new journey.");
+        setError("The browser stopped receiving location updates when the page went into the background. This partial route was not saved.");
       }
     };
     document.addEventListener("visibilitychange", stopOnBackground);
@@ -63,7 +58,6 @@ export function TripRecorder() {
       window.removeEventListener("pagehide", stopOnBackground);
     };
   }, []);
-  useEffect(() => () => demoTimersRef.current.forEach(window.clearTimeout), []);
 
   const qualityLabel = useMemo(() => {
     if (accuracy === null) return "Waiting for GPS";
@@ -73,28 +67,13 @@ export function TripRecorder() {
     return "Weak signal";
   }, [accuracy]);
 
-  async function runSimulation(preset: "safe_city" | "mixed_city") {
-    setError(null);
-    setResult(null);
-    setDemoStep(0);
-    demoTimersRef.current.forEach(window.clearTimeout);
-    demoTimersRef.current = demoSteps.slice(1).map((_, index) => window.setTimeout(() => setDemoStep(index + 1), 430 * (index + 1)));
-    try {
-      const trip = await simulateTrip(preset);
-      setDemoStep(demoSteps.length);
-      setResult(trip);
-    } catch (simulationError) {
-      setDemoStep(-1);
-      setError(simulationError instanceof Error ? simulationError.message : "Simulation could not complete");
-    }
-  }
-
   function startGps() {
     setError(null);
-    setResult(null);
+    setCapturedRoute(null);
     setInterrupted(false);
+
     if (document.visibilityState !== "visible") {
-      setError("Bring CrediSafe to the foreground before starting a browser journey.");
+      setError("Bring CrediSafe to the foreground before recording a route.");
       return;
     }
     if (!gpsSupported) {
@@ -102,7 +81,7 @@ export function TripRecorder() {
       return;
     }
     if (!window.isSecureContext && window.location.hostname !== "localhost") {
-      setError("Live GPS requires HTTPS or localhost.");
+      setError("Location recording requires HTTPS or localhost.");
       return;
     }
 
@@ -130,10 +109,12 @@ export function TripRecorder() {
         if (previous) {
           const distance = haversineKm(previous, point);
           const seconds = (point.timestamp - previous.timestamp) / 1000;
-          const calculatedSpeed = seconds > 0 ? (distance / (seconds / 3600)) : 0;
+          const calculatedSpeed = seconds > 0 ? distance / (seconds / 3600) : 0;
           if (distance <= 2 && calculatedSpeed <= 180) {
             setDistanceKm((value) => value + distance);
-            setSpeedKmh(point.speed !== null ? Math.max(0, point.speed * 3.6) : calculatedSpeed);
+            setSpeedKmh(
+              point.speed !== null ? Math.max(0, point.speed * 3.6) : calculatedSpeed,
+            );
           }
         }
         pointsRef.current.push(point);
@@ -159,24 +140,29 @@ export function TripRecorder() {
     setRecording(false);
     const points = pointsRef.current;
     if (!startedAtRef.current || points.length < 2) {
-      setError("Not enough GPS samples were captured. Keep the trip active a little longer and move before stopping.");
+      setError("Not enough GPS samples were captured. Keep the route active a little longer before finishing.");
       return;
     }
+
     try {
-      const trip = await completeGpsTrip({
+      const route = await completeGpsTrip({
         startedAt: startedAtRef.current,
         endedAt: new Date().toISOString(),
         points,
         vehicleId: primaryVehicle?.id ?? null,
       });
-      setResult(trip);
-    } catch (gpsError) {
-      setError(gpsError instanceof Error ? gpsError.message : "GPS trip could not be saved");
+      setCapturedRoute(route);
+      pointsRef.current = [];
+      startedAtRef.current = null;
+    } catch (captureError) {
+      setError(captureError instanceof Error ? captureError.message : "The GPS route could not be calculated.");
     }
   }
 
   function cleanupGps() {
-    if (watchIdRef.current !== null && typeof navigator !== "undefined") navigator.geolocation.clearWatch(watchIdRef.current);
+    if (watchIdRef.current !== null && typeof navigator !== "undefined" && "geolocation" in navigator) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+    }
     if (timerRef.current !== null) window.clearInterval(timerRef.current);
     watchIdRef.current = null;
     timerRef.current = null;
@@ -185,111 +171,81 @@ export function TripRecorder() {
   return (
     <div className="mvp-trip-workspace">
       <section className="mvp-trip-control-panel">
-        <div className="mvp-mode-switch" role="tablist" aria-label="Trip mode">
-          <button className={mode === "simulation" ? "active" : ""} onClick={() => !recording && setMode("simulation")}><Play size={17} /> Presentation simulation</button>
-          <button className={mode === "gps" ? "active" : ""} onClick={() => setMode("gps")}><LocateFixed size={17} /> Browser GPS preview</button>
+        <div className="mvp-gps-panel">
+          <span className="mvp-panel-kicker"><LocateFixed size={16} /> Browser GPS route capture</span>
+          <h2>{recording ? "Recording your route." : "Record an actual GPS route."}</h2>
+          <p>
+            This records location samples from the browser only. It does not capture Android motion sensors,
+            verify road conditions or calculate a driving-safety score. It never awards XP or reward points.
+            Use the Android app for verified driving journeys.
+          </p>
+
+          {interrupted && (
+            <div className="mvp-inline-error" role="status">
+              <AlertTriangle size={18} /><span>The interrupted partial route was discarded. Start a new recording.</span>
+            </div>
+          )}
+
+          <div className="mvp-live-metrics">
+            <div><Gauge /><strong>{recording ? Math.round(speedKmh) : "—"}</strong><span>km/h</span></div>
+            <div><Route /><strong>{recording ? distanceKm.toFixed(2) : "—"}</strong><span>kilometres</span></div>
+            <div><Radio /><strong>{recording ? formatDuration(elapsed) : "—"}</strong><span>elapsed</span></div>
+            <div><MapPin /><strong>{accuracy === null ? "—" : Math.round(accuracy)}</strong><span>metres accuracy</span></div>
+          </div>
+
+          <div className="mvp-gps-status">
+            <span><i className={recording ? "live" : ""} /> {recording ? "Recording" : "Ready"}</span>
+            <span>{qualityLabel}</span>
+            <span>{pointCount} location samples</span>
+          </div>
+
+          {!recording ? (
+            <button className="mvp-button primary large" disabled={busy || !gpsSupported} onClick={startGps}>
+              <Play size={18} /> Start GPS recording
+            </button>
+          ) : (
+            <button className="mvp-button danger large" disabled={busy} onClick={stopGps}>
+              <Square size={18} /> Stop recording
+            </button>
+          )}
         </div>
 
-        {mode === "simulation" ? (
-          <div className="mvp-simulation-panel">
-            <span className="mvp-panel-kicker"><Zap size={16} /> Presentation-only simulation</span>
-            <h2>Explore the shared XP rules in seconds.</h2>
-            <p>This is a presentation-only scenario using the Android XP_RULESET_V1 preview formula. It does not update account XP, streaks, rankings or redeemable rewards.</p>
-            <div className="mvp-simulation-presets">
-              <button disabled={busy || demoStep >= 0} onClick={() => runSimulation("safe_city")}>
-                <ShieldPreset icon={<CheckCircle2 />} title="Safe-city scenario" detail="8.4 km · synthetic 97/100 · XP estimate" />
-              </button>
-              <button disabled={busy || demoStep >= 0} onClick={() => runSimulation("mixed_city")}>
-                <ShieldPreset icon={<AlertTriangle />} title="Mixed-city scenario" detail="10.7 km · synthetic 88/100 · XP estimate" />
-              </button>
-            </div>
-            {demoStep >= 0 && (
-              <div className="mvp-demo-sequence">
-                {demoSteps.map((step, index) => (
-                  <div className={index < demoStep ? "done" : index === demoStep ? "active" : ""} key={step}>
-                    <i>{index < demoStep ? <CheckCircle2 size={15} /> : index + 1}</i><span>{step}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="mvp-gps-panel">
-            <span className="mvp-panel-kicker"><Radio size={16} /> Browser GPS route preview</span>
-            <h2>{recording ? "Browser route preview is active." : "Preview route tracking in your browser."}</h2>
-            <p>{recording ? "Keep Safari visible and the screen unlocked. Browser GPS can pause when backgrounded; Android is required for full telematics." : "Browser GPS is foreground-only and does not use Android Rules Engine v2. Your web journey is a limited preview."}</p>
-            {interrupted && <div className="mvp-inline-error" role="status"><AlertTriangle size={18}/><span>The interrupted partial recording was discarded. Start a new trip.</span></div>}
+        {error && <div className="mvp-inline-error"><AlertTriangle size={18} /><span>{error}</span></div>}
 
-            <div className="mvp-live-metrics">
-              <div><Gauge /><strong>{Math.round(speedKmh)}</strong><span>km/h</span></div>
-              <div><Route /><strong>{distanceKm.toFixed(2)}</strong><span>kilometres</span></div>
-              <div><Radio /><strong>{formatDuration(elapsed)}</strong><span>elapsed</span></div>
-              <div><MapPin /><strong>{accuracy === null ? "—" : Math.round(accuracy)}</strong><span>metres accuracy</span></div>
-            </div>
-
-            <div className="mvp-gps-status">
-              <span><i className={recording ? "live" : ""} /> {recording ? "Recording" : "Ready"}</span>
-              <span>{qualityLabel}</span>
-              <span>{pointCount} samples</span>
-            </div>
-
-            {!recording ? (
-              <button className="mvp-button primary large" disabled={busy || !gpsSupported} onClick={startGps}><Play size={18} /> Start browser preview</button>
-            ) : (
-              <button className="mvp-button danger large" disabled={busy} onClick={stopGps}><Square size={18} /> Stop and save preview</button>
-            )}
+        {capturedRoute && (
+          <div className="mvp-panel mvp-saved-route" role="status">
+            <span className="mvp-panel-kicker"><CheckCircle2 size={16} /> Route captured</span>
+            <h3>{capturedRoute.distanceKm.toFixed(2)} km captured</h3>
+            <p>
+              {formatDuration(capturedRoute.durationSeconds)} · average {capturedRoute.averageSpeedKmh.toFixed(1)} km/h ·
+              maximum {capturedRoute.maximumSpeedKmh.toFixed(1)} km/h
+            </p>
+            <small>This route summary remains in the current page session only. It was not sent to Supabase and does not update trip history, safety scores, XP or rewards.</small>
           </div>
         )}
-
-        {error && <div className="mvp-inline-error"><AlertTriangle size={18} /><span>{error}</span></div>}
       </section>
 
       <aside className="mvp-trip-sidebar">
         <div className="mvp-panel">
-          <span className="mvp-panel-kicker">Trip identity</span>
-          <h3>{primaryVehicle?.makeModel ?? "No vehicle added"}</h3>
+          <span className="mvp-panel-kicker">Route vehicle</span>
+          <h3>{primaryVehicle?.makeModel ?? "No vehicle selected"}</h3>
           <div className="mvp-vehicle-number">{primaryVehicle?.registrationNumber ?? "ADD VEHICLE"}</div>
-          <p className="mvp-muted">Vehicle verification is simulated until an official data partnership is available.</p>
+          <p className="mvp-muted">
+            Saved vehicle details are user-entered. Official registration and ownership verification is not connected.
+          </p>
         </div>
 
         <div className="mvp-panel mvp-scoring-explainer">
-          <span className="mvp-panel-kicker">Browser GPS · Limited pilot</span>
-          <h3>What your web journey can record</h3>
-          <div><span>Distance and journey duration</span><strong>Recorded</strong></div>
-          <div><span>GPS speed and accuracy</span><strong>Recorded</strong></div>
-          <div><span>Harsh-motion evidence</span><strong>Android only</strong></div>
-          <div><span>Posted road speed limits</span><strong>Not verified in web</strong></div>
-          <div><span>Web-GPS XP and reward points</span><strong>Not issued</strong></div>
-          <small>This browser experience is a GPS route preview only. The linked Android Beta 4.2 build records motion evidence and receives server-validated journey decisions.</small>
+          <span className="mvp-panel-kicker">Capture scope</span>
+          <h3>What this browser can record</h3>
+          <div><span>GPS coordinates and timestamps</span><strong>Recorded</strong></div>
+          <div><span>Distance and duration</span><strong>Calculated</strong></div>
+          <div><span>Phone motion evidence</span><strong>Android only</strong></div>
+          <div><span>Server-verified safety result</span><strong>Android only</strong></div>
+          <div><span>XP and reward points</span><strong>Not issued here</strong></div>
+          <small>Only Android journeys validated by the CrediSafe server can update confirmed driving progress.</small>
         </div>
       </aside>
-
-      <AnimatePresence>
-        {result && (
-          <motion.div className="mvp-result-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.div className="mvp-result-dialog" initial={{ opacity: 0, scale: .94, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .96 }}>
-              <button className="mvp-result-close" onClick={() => { setResult(null); setDemoStep(-1); }}>×</button>
-              <span className="mvp-panel-kicker"><CheckCircle2 size={16} /> {result.mode === "gps" ? "Browser journey saved" : "Simulation preview complete"}</span>
-              {result.xpBreakdown.version.startsWith("WEB_GPS_PREVIEW_")
-                ? <div className="mvp-inline-error"><AlertTriangle size={18} /><span>GPS-only preview · no verified safety score or XP</span></div>
-                : <><ScoreRing score={result.safetyScore} size={142} /><p className="mvp-muted">Illustrative simulation score only · not a verified driving assessment</p></>}
-              <h2>{result.mode === "gps" ? "Browser journey saved." : "Simulation preview completed."}</h2>
-              <p>{result.mode === "gps" ? "Distance and route quality were recorded. Browser GPS cannot verify phone sensors, road context or driving behaviour, so no XP, streak or reward points are credited." : "This demonstration explains the Android XP calculation. It does not change your account progression, leaderboard or reward balance."}</p>
-              <div className="mvp-result-stats">
-                <div><strong>{result.xpEarned}</strong><span>{result.mode === "simulation" ? "Estimated XP · not credited" : "Verified XP · not issued"}</span></div>
-                <div><strong>0</strong><span>Confirmed reward points</span></div>
-                <div><strong>{result.distanceKm.toFixed(1)} km</strong><span>Recorded distance</span></div>
-              </div>
-              <XpBreakdownCard trip={result} />
-              <button className="mvp-button primary large" onClick={() => { setResult(null); setDemoStep(-1); }}>Continue to dashboard</button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
-}
-
-function ShieldPreset({ icon, title, detail }: { icon: React.ReactNode; title: string; detail: string }) {
-  return <><i>{icon}</i><span><strong>{title}</strong><small>{detail}</small></span></>;
 }

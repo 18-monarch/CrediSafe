@@ -12,13 +12,21 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const auth = await requireUser();
-  if (auth.error || !auth.supabase || !auth.user) return apiError(auth.error ?? "Unauthorized", auth.status);
+  if (auth.error || !auth.supabase || !auth.user) {
+    return apiError(auth.error ?? "Unauthorized", auth.status);
+  }
 
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) return apiError("Invalid vehicle details", 422, parsed.error.flatten());
 
   if (parsed.data.isPrimary) {
-    await auth.supabase.from("vehicles").update({ is_primary: false }).eq("user_id", auth.user.id);
+    const { error: clearPrimaryError } = await auth.supabase
+      .from("vehicles")
+      .update({ is_primary: false })
+      .eq("user_id", auth.user.id);
+    if (clearPrimaryError) {
+      return apiError("Could not update primary vehicle", 500, clearPrimaryError.message);
+    }
   }
 
   const { data, error } = await auth.supabase
@@ -29,11 +37,13 @@ export async function POST(request: Request) {
       make_model: parsed.data.makeModel,
       vehicle_type: parsed.data.vehicleType,
       is_primary: parsed.data.isPrimary,
-      verification_status: "simulated",
+      verification_status: "pending",
     })
     .select("*")
     .single();
 
-  if (error || !data) return apiError("Could not add vehicle", 500, error?.message);
+  if (error || !data) {
+    return apiError("Could not add vehicle", 500, error?.message);
+  }
   return apiSuccess(serializeVehicle(data), 201);
 }

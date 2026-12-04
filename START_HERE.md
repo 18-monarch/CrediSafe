@@ -5,6 +5,7 @@
 - Node.js 20 LTS or newer
 - Python 3.11 or 3.12
 - Tesseract OCR installed and available in `PATH`
+- A configured Supabase project for website sign-in and private account data
 
 Check:
 
@@ -37,17 +38,18 @@ pip install -r vision_service\requirements.txt
 Copy-Item .env.example .env.local
 ```
 
-Edit `.env.local`:
+Edit `.env.local` with your actual Supabase project values and local vision-service configuration:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 VISION_SERVICE_URL=http://127.0.0.1:8000
-VISION_API_KEY=credisafe-local-secret
+VISION_API_KEY=YOUR_LOCAL_VISION_API_KEY
 VISION_MAX_UPLOAD_MB=25
 ```
 
-Leaving Supabase values empty starts CrediSafe in local mode.
+The website no longer starts with a local demo account or sample records. Configure Supabase and sign in to use profile, previously stored route-history and video-analysis features. New browser GPS route captures are session-only. Without Supabase configuration, private account features display an unavailable state.
 
 ## 4. Start both services
 
@@ -78,13 +80,12 @@ http://127.0.0.1:8000/health
 
 ## Video analysis
 
-Open `/app/vision`, select a vehicle, optionally select a GPS trip, upload a short video and run analysis.
+Open `/app/vision`, select one of your saved vehicles, optionally capture an actual browser GPS route in the current page session, upload a short video and run analysis.
 
-Best plate results require a close, stable, well-lit vehicle view. General road footage can still produce vehicle, person, phone-object and traffic-light observations.
+Best plate results require a close, stable, well-lit vehicle view. General road footage can still produce vehicle, person, phone-object and traffic-light observations. Findings remain reviewable and do not automatically alter a driving score or rewards.
 
 Helmet analysis requires a dedicated compatible model configured with `VISION_HELMET_MODEL_PATH`.
 
+## Supabase schema
 
-## Supabase upgrade
-
-For an existing Supabase project, run `supabase/migrations/202606250003_xp_engine_v2.sql` after the earlier migrations. This separates lifetime XP from spendable reward points and stores the full XP breakdown.
+For an existing project, review the files in `supabase/migrations` and verify the deployed migration history before applying anything. Do not assume a GitHub merge has changed the live database. Earlier migrations contain historical placeholder reward rows and a legacy XP-writing trip RPC; this website build does not read the placeholder catalogue or call those simulation/reward APIs. Browser GPS capture is in-session only until a dedicated safe storage contract is deployed.

@@ -21,7 +21,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { formatDate } from "./Formatters";
+import { formatDate, formatDuration } from "./Formatters";
 import { useMvp } from "./MvpProvider";
 import type { VideoAnalysis, VideoResultState, VisionCheck } from "@/lib/mvp/types";
 
@@ -174,7 +174,7 @@ export function VideoVerification() {
               if (trip?.vehicleId) setVehicleId(trip.vehicleId);
             }}>
               <option value="">Standalone vehicle verification</option>
-              {recentTrips.map((trip) => <option value={trip.id} key={trip.id}>{formatDate(trip.endedAt)} · {trip.distanceKm.toFixed(1)} km · score {trip.safetyScore}</option>)}
+              {recentTrips.map((trip) => <option value={trip.id} key={trip.id}>{formatDate(trip.endedAt)} · {trip.distanceKm.toFixed(1)} km</option>)}
             </select>
           </label>
         </div>
@@ -200,8 +200,8 @@ export function VideoVerification() {
 
         {selectedTrip && (
           <div className="mvp-combined-trip-strip">
-            <div><Gauge size={18} /><span><strong>{selectedTrip.safetyScore}/100</strong><small>GPS safety score</small></span></div>
-            <div><Clock3 size={18} /><span><strong>{selectedTrip.distanceKm.toFixed(1)} km</strong><small>Recorded journey</small></span></div>
+            <div><Gauge size={18} /><span><strong>{selectedTrip.distanceKm.toFixed(1)} km</strong><small>Captured route</small></span></div>
+            <div><Clock3 size={18} /><span><strong>{formatDuration(selectedTrip.durationSeconds)}</strong><small>Route duration</small></span></div>
             <div><CarFront size={18} /><span><strong>{selectedVehicle?.registrationNumber ?? "Vehicle"}</strong><small>Expected plate</small></span></div>
           </div>
         )}
@@ -222,7 +222,7 @@ export function VideoVerification() {
           </div>
         )}
 
-        {result && <AnalysisResult analysis={result} tripScore={selectedTrip?.safetyScore ?? null} />}
+        {result && <AnalysisResult analysis={result} />}
       </section>
 
       <aside className="mvp-vision-sidebar">
@@ -256,7 +256,7 @@ export function VideoVerification() {
   );
 }
 
-function AnalysisResult({ analysis, tripScore }: { analysis: VideoAnalysis; tripScore: number | null }) {
+function AnalysisResult({ analysis }: { analysis: VideoAnalysis }) {
   const copy = stateCopy[analysis.resultState];
   const positive = analysis.resultState === "matched" || analysis.resultState === "plate_detected";
   const checks = [
@@ -279,7 +279,6 @@ function AnalysisResult({ analysis, tripScore }: { analysis: VideoAnalysis; trip
       </div>
 
       <div className="mvp-analysis-metrics">
-        {tripScore !== null && <div><strong>{tripScore}/100</strong><span>GPS score</span></div>}
         <div><strong>{analysis.summary.vehicleDetections}</strong><span>Vehicle observations</span></div>
         <div><strong>{analysis.summary.sampledFrames}</strong><span>Frames sampled</span></div>
         <div><strong>{(analysis.summary.processingMs / 1000).toFixed(1)}s</strong><span>Processing time</span></div>
