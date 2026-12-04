@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { createDefaultSnapshot, seededLeaderboard } from "@/lib/mvp/demo-data";
-import { calculateGpsTrip, createSimulatedTrip, levelFromXp, resolveStreak } from "@/lib/mvp/scoring";
+import { createDefaultSnapshot } from "@/lib/mvp/demo-data";
+import { calculateGpsTrip, createSimulatedTrip } from "@/lib/mvp/scoring";
 import type { GpsPoint, MvpSnapshot, RewardClaim, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -106,11 +106,10 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       return { id: body.data.tripId, ...body.data.result } as Trip;
     }
 
-    const streak = resolveStreak(snapshot.profile.lastTripDate, snapshot.profile.currentStreak, new Date().toISOString());
-    const trip: Trip = { id: crypto.randomUUID(), ...createSimulatedTrip(vehicleId, preset, streak.streakDays, streak.firstTripOfDay) };
+    const trip: Trip = { id: crypto.randomUUID(), ...createSimulatedTrip(vehicleId, preset, 1, false) };
     setSnapshot((current) => applyLocalTrip(current, trip));
     return trip;
-  }, "Safe trip completed and XP explained"), [configured, refresh, run, snapshot.profile.currentStreak, snapshot.profile.lastTripDate, snapshot.vehicles]);
+  }, "Simulation preview completed. No account XP or rewards were credited."), [configured, refresh, run, snapshot.vehicles]);
 
   const completeGpsTrip = useCallback((payload: { startedAt: string; endedAt: string; points: GpsPoint[]; vehicleId?: string | null }) => run(async () => {
     if (configured) {
@@ -125,14 +124,13 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       return { id: body.data.tripId, ...body.data.result } as Trip;
     }
 
-    const streak = resolveStreak(snapshot.profile.lastTripDate, snapshot.profile.currentStreak, payload.endedAt);
     const trip: Trip = {
       id: crypto.randomUUID(),
-      ...calculateGpsTrip({ mode: "gps", ...payload, streakDays: streak.streakDays, firstTripOfDay: streak.firstTripOfDay }),
+      ...calculateGpsTrip({ mode: "gps", ...payload, streakDays: 1, firstTripOfDay: false }),
     };
     setSnapshot((current) => applyLocalTrip(current, trip));
     return trip;
-  }, "GPS trip saved, scored and XP explained"), [configured, refresh, run, snapshot.profile.currentStreak, snapshot.profile.lastTripDate]);
+  }, "Browser GPS preview saved. No verified score or rewards were issued."), [configured, refresh, run]);
 
   const analyzeVideo = useCallback((payload: { file: File; tripId?: string | null; vehicleId?: string | null }) => run(async () => {
     const vehicleId = payload.vehicleId ?? snapshot.vehicles.find((vehicle) => vehicle.isPrimary)?.id ?? snapshot.vehicles[0]?.id ?? null;
@@ -194,6 +192,9 @@ export function MvpProvider({ children }: { children: ReactNode }) {
   }, "Vehicle added"), [configured, refresh, run]);
 
   const claimReward = useCallback((rewardId: string) => run(async () => {
+    // Web rewards are presentation samples only. The website does not consume
+    // or mint the Android server-authoritative reward ledger.
+    if (configured) throw new Error("Web reward redemption is not connected to the verified Android rewards ledger yet.");
     if (configured) {
       const response = await fetch(`/api/rewards/${rewardId}/claim`, { method: "POST" });
       const body = await response.json();
@@ -334,42 +335,18 @@ function normalizeLegacyVideoAnalysis(analysis: VideoAnalysis): VideoAnalysis {
 }
 
 function applyLocalTrip(snapshot: MvpSnapshot, trip: Trip): MvpSnapshot {
-  const totalXp = snapshot.profile.totalXp + trip.xpEarned;
-  const rewardPoints = snapshot.profile.rewardPoints + trip.rewardPointsEarned;
-  const today = trip.endedAt.slice(0, 10);
-  const streakState = resolveStreak(snapshot.profile.lastTripDate, snapshot.profile.currentStreak, trip.endedAt);
-  const eligible = trip.xpBreakdown.eligible;
-  const streak = eligible ? streakState.streakDays : snapshot.profile.currentStreak;
-
-  return rebuildLeaderboard({
+  // A web simulation or browser GPS trace is not a verified Android journey.
+  // Keep it in this browser's history for learning, but never change lifetime
+  // XP, reward points, streaks, levels or rankings.
+  return {
     ...snapshot,
-    profile: {
-      ...snapshot.profile,
-      totalXp,
-      rewardPoints,
-      level: levelFromXp(totalXp),
-      currentStreak: streak,
-      bestStreak: Math.max(streak, snapshot.profile.bestStreak),
-      lastTripDate: eligible ? today : snapshot.profile.lastTripDate,
-    },
     trips: [trip, ...snapshot.trips],
-  });
+    leaderboard: [],
+  };
 }
 
 function rebuildLeaderboard(snapshot: MvpSnapshot): MvpSnapshot {
-  const entries = [
-    ...seededLeaderboard,
-    {
-      id: snapshot.profile.id,
-      name: snapshot.profile.fullName,
-      city: snapshot.profile.city,
-      totalXp: snapshot.profile.totalXp,
-      level: snapshot.profile.level,
-      rank: 0,
-      isCurrentUser: true,
-    },
-  ]
-    .sort((a, b) => b.totalXp - a.totalXp)
-    .map((entry, index) => ({ ...entry, rank: index + 1 }));
-  return { ...snapshot, leaderboard: entries };
+  // No server-verified Android leaderboard feed is connected to Supabase yet.
+  // Do not fabricate city drivers or calculate a local rank from previews.
+  return { ...snapshot, leaderboard: [] };
 }
