@@ -25,7 +25,7 @@ export default function DashboardPage() {
         eyebrow="Driver dashboard"
         title={`Welcome back, ${snapshot.profile.fullName.split(" ")[0]}.`}
         description="Review website demonstrations and route previews. Verified driving XP and rewards are issued by the Android server ledger; the web account is not yet linked to that account."
-        action={<Link className="mvp-button primary" href="/app/trip"><Gauge size={18} /> Start a trip</Link>}
+        action={<Link className="mvp-button primary" href="/app/trip"><Gauge size={18} /> Open route preview</Link>}
       />
 
       <section className="mvp-metrics-grid">
