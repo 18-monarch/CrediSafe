@@ -82,7 +82,7 @@ export function MobileExperience() {
             <p>The Android app records GPS and motion evidence. Its server validates each journey before confirming safety results, XP or rewards. This website shows demonstrations and route previews only.</p>
           </Reveal>
           <Reveal delay={0.12} className="mobile-hero-actions">
-            <a href="/app/trip" className="mobile-primary-action">Start your journey <ArrowRight size={17} /></a>
+            <a href="/app/trip" className="mobile-primary-action">Preview a browser route <ArrowRight size={17} /></a>
             <a href="#mobile-proof" className="mobile-text-link">See how it works <ArrowRight size={15} /></a>
           </Reveal>
 
