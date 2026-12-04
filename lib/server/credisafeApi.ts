@@ -153,3 +153,23 @@ export async function requestCrediSafeApi(
   }
   return { linked: true, response };
 }
+
+
+export async function revokeLinkedAndroidSession(expectedSupabaseUserId: string) {
+  const session = await readLinkedAndroidSession(expectedSupabaseUserId);
+  try {
+    if (session) {
+      await fetch(`${apiBaseUrl()}/v1/auth/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          deviceId: session.deviceId,
+          refreshToken: session.refreshToken,
+        }),
+        cache: "no-store",
+      });
+    }
+  } finally {
+    await clearLinkedAndroidSession();
+  }
+}
