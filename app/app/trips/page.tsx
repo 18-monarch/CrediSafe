@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, Gauge, MapPin, Route } from "lucide-react";
+import { Gauge, MapPin, Route } from "lucide-react";
 import { formatDate, formatDuration } from "@/components/mvp/Formatters";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { EmptyState, LoadingState, PageHeader } from "@/components/mvp/UI";
@@ -28,9 +28,7 @@ export default function TripsPage() {
         />
       ) : (
         <div className="mvp-trip-list">
-          {snapshot.trips.map((trip) => {
-            const analysis = snapshot.videoAnalyses.find((item) => item.tripId === trip.id);
-            return (
+          {snapshot.trips.map((trip) => (
               <article className="mvp-trip-card" key={trip.id}>
                 <div className="mvp-muted"><MapPin size={25} /><br />GPS route<br />Unverified</div>
                 <div className="mvp-trip-card-main">
@@ -49,20 +47,9 @@ export default function TripsPage() {
                     <span>{formatDuration(trip.durationSeconds)}</span>
                     <span>Max {trip.maximumSpeedKmh.toFixed(1)} km/h</span>
                   </div>
-                  <div className="mvp-trip-evidence-row">
-                    {analysis ? (
-                      <span className={analysis.matchedRegisteredPlate ? "matched" : "review"}>
-                        <Camera size={14} />
-                        {analysis.matchedRegisteredPlate ? "Plate read matched the selected vehicle" : "Video analysed · review evidence"}
-                      </span>
-                    ) : (
-                      <Link href="/app/vision"><Camera size={14} /> Add video evidence</Link>
-                    )}
-                  </div>
                 </div>
               </article>
-            );
-          })}
+          ))}
         </div>
       )}
     </>

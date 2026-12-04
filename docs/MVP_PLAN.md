@@ -18,7 +18,6 @@ Operate a trustworthy road-safety product in which real driving evidence—not s
 
 - Authenticated Supabase profile and vehicle records.
 - In-session browser GPS route measurement only; it is not persisted to account history.
-- Video upload, registration-plate analysis and reviewable observations.
 - No website XP calculation, streak progression, reward issuance or leaderboard ranking.
 - No local sample account or fallback demo dataset.
 
@@ -31,7 +30,7 @@ Operate a trustworthy road-safety product in which real driving evidence—not s
 
 ## Partner integrations
 
-Vehicle-registry, FASTag, fuel, EV-charging and insurance services remain unavailable until official provider access and agreements exist. User-entered vehicle details and video plate matches must not be represented as official ownership verification.
+Vehicle-registry, FASTag, fuel, EV-charging and insurance services remain unavailable until official provider access and agreements exist. User-entered vehicle details must not be represented as official ownership verification. Video verification is outside the current product scope.
 
 ## Acceptance criteria
 
@@ -40,4 +39,4 @@ Vehicle-registry, FASTag, fuel, EV-charging and insurance services remain unavai
 - Route history contains actual browser GPS captures only.
 - Browser GPS never creates a safety score, XP or reward points.
 - The website does not display unlinked Android balances or ranks.
-- Video analysis results identify observations and uncertainty without automatic penalties.
+- No video-analysis route, upload API or vision service is deployed in the current MVP.

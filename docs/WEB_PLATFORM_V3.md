@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-The website provides the public product experience, authenticated profile and vehicle management, actual browser GPS route capture, reviewable video analysis and a restricted read-only team operations dashboard.
+The website provides the public product experience, authenticated profile and vehicle management, in-session browser GPS route measurement and a restricted read-only team operations dashboard.
 
 It does not emulate Android telematics, create synthetic journeys, generate XP previews, or pretend that website and Android identities are unified.
 
@@ -18,7 +18,7 @@ It does not emulate Android telematics, create synthetic journeys, generate XP p
 ## Website data policy
 
 - Supabase Auth is required for private account data.
-- The website loads only the authenticated user's profile, vehicles, actual browser GPS route records and saved video analyses.
+- The website loads only the authenticated user's profile, vehicles and previously stored browser GPS route records.
 - Historical simulation rows are excluded from route history.
 - No sample profile, demo vehicle, locally generated trip, synthetic XP balance, fake voucher or placeholder leaderboard entry is substituted when data is absent.
 - If Supabase is not configured or an account cannot be loaded, the application shows an explicit unavailable state.
@@ -58,7 +58,7 @@ The bridge must not return raw GPS samples, emails, phone numbers, device IDs or
 ## Data-source separation
 
 - Android: Render + Neon custom auth, native sensor Rules Engine and authoritative XP/reward ledger.
-- Website: Supabase Auth, profile/vehicle management, actual browser GPS route metrics and video evidence.
+- Website: Supabase Auth, profile/vehicle management and in-session browser GPS route metrics.
 - Admin: authenticated website proxy to read-only Android aggregate data.
 - Web and Android identities remain separate until explicit, verified account linking is delivered.
 - Browser GPS does not produce an authoritative safety score, XP, streak or reward points.
@@ -69,7 +69,7 @@ The bridge must not return raw GPS samples, emails, phone numbers, device IDs or
 
 - Browser GPS is reliable only while the page remains foregrounded.
 - Installing the website as a Home Screen app does not grant native-style continuous background recording.
-- Current vision observations are review evidence. Lane and signal violations require calibrated camera geometry.
+- Video verification and computer-vision analysis are outside the current product scope.
 - All monitoring is read-only; changing user scores requires a separate audited governance workflow.
 
 ## Remaining gates

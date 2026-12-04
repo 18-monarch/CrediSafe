@@ -10,7 +10,7 @@ The Android application records GPS, accelerometer, gyroscope, orientation and m
 
 **The website is an account and evidence companion.**
 
-The website manages a separate Supabase profile, user-entered vehicle details, in-session browser GPS route measurements and uploaded video-analysis records. A browser GPS capture contains location measurements only. It is not a verified driving assessment and does not generate a safety score, XP, rewards or streaks.
+The website manages a separate Supabase profile, user-entered vehicle details and in-session browser GPS route measurements. A browser GPS capture contains location measurements only. It is not a verified driving assessment and does not generate a safety score, XP, rewards or streaks.
 
 The website contains no local sample account, sample vehicle, simulation generator, fake reward catalogue, synthetic progress, or placeholder leaderboard entries.
 
@@ -33,7 +33,6 @@ The website does not calculate or display XP previews or Android levels because 
 | Android trip rejected by server | Yes | Server decision | No |
 | Interrupted Android recording | Yes, as interrupted | No | No |
 | Actual browser GPS capture | Route metrics only | No | No |
-| Uploaded video analysis | Reviewable evidence | No automatic driving decision | No |
 
 Browser GPS route data must never update account lifetime XP, reward balance, streak, level, leaderboard rank or voucher claims.
 
@@ -41,8 +40,7 @@ Browser GPS route data must never update account lifetime XP, reward balance, st
 
 - Authenticated profile data must come from the signed-in Supabase user.
 - Vehicle records must come from that user's Supabase rows. User-entered details are not official vehicle verification.
-- Website route history includes actual browser GPS captures only; old simulation rows are excluded.
-- Video-analysis history includes stored analyses belonging to the signed-in user.
+- Website route history includes previously stored browser GPS captures only; old simulation rows are excluded.
 - When Supabase is unconfigured or an account cannot be loaded, show an explicit unavailable state. Never substitute local demo data.
 - The website does not read or display the unlinked Android XP/reward ledger.
 - Website voucher issuance is disabled. The web claim endpoint must not call the legacy Supabase voucher RPC.
@@ -63,7 +61,7 @@ Until that integration exists, web and Android histories and balances remain sep
 - Browser route capture must require explicit browser location permission and remain foreground-only. It remains in-session only until a safe dedicated storage contract is deployed.
 - Precise GPS and raw sensor data must only be shared according to the trip-consent and retention policy.
 - Unknown road limits must remain unknown; they must not create penalties.
-- Video observations remain review evidence until calibrated and independently validated.
+- Video verification and computer-vision analysis are outside the current product scope. Legacy video-analysis tables from earlier Supabase migrations are not queried by this application; this cleanup does not delete previously stored records or alter the live database.
 - Driving scores are pilot outputs, not certified insurance, legal or crash-risk assessments.
 
 ## Release gates
