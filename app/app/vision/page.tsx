@@ -11,8 +11,8 @@ export default function VisionPage() {
     <>
       <PageHeader
         eyebrow="Combined intelligence layer"
-        title="Connect GPS results with real video evidence."
-        description="The GPS engine measures the journey. The Python vision service verifies visible registration plates and links the evidence to the same trip—without inventing behaviour detections."
+        title="Review video evidence against your saved vehicle details."
+        description="The website can compare a video plate read with a registration string you saved on your profile. Browser GPS is route measurement only; Android owns motion-sensor validation and authoritative driving results."
       />
       <VideoVerification />
     </>

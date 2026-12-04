@@ -42,9 +42,9 @@ interface ServiceStatus {
 
 const stateCopy: Record<VideoResultState, { eyebrow: string; title: string; body: string }> = {
   matched: {
-    eyebrow: "Vehicle matched",
-    title: "Registered vehicle confirmed",
-    body: "The selected registration number was read repeatedly from the uploaded footage.",
+    eyebrow: "Plate match",
+    title: "Video plate matches your saved vehicle details",
+    body: "The registration text you entered for this vehicle was read repeatedly from the uploaded footage. This is not an official registry or ownership check.",
   },
   mismatch: {
     eyebrow: "Different plate detected",
@@ -153,27 +153,27 @@ export function VideoVerification() {
 
         <div className="mvp-vision-heading">
           <span className="mvp-panel-kicker"><ScanLine size={16} /> GPS + video intelligence</span>
-          <h2>Verify the vehicle and review visible road evidence.</h2>
+          <h2>Review a vehicle plate and visible road evidence.</h2>
           <p>CrediSafe combines registration-plate OCR, vehicle and road-object detection, evidence frames and an optional GPS trip. Observations remain reviewable and never create automatic penalties.</p>
         </div>
 
         <div className="mvp-vision-form-grid">
           <label>
-            <span>Vehicle to verify</span>
+            <span>Vehicle details to compare</span>
             <select value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>
               {snapshot.vehicles.length === 0 && <option value="">No vehicle added</option>}
               {snapshot.vehicles.map((vehicle) => <option value={vehicle.id} key={vehicle.id}>{vehicle.registrationNumber} · {vehicle.makeModel}</option>)}
             </select>
           </label>
           <label>
-            <span>Connect to GPS trip</span>
+            <span>Attach a previously stored route (optional)</span>
             <select value={tripId} onChange={(event) => {
               const nextTripId = event.target.value;
               setTripId(nextTripId);
               const trip = snapshot.trips.find((item) => item.id === nextTripId);
               if (trip?.vehicleId) setVehicleId(trip.vehicleId);
             }}>
-              <option value="">Standalone vehicle verification</option>
+              <option value="">No route attached</option>
               {recentTrips.map((trip) => <option value={trip.id} key={trip.id}>{formatDate(trip.endedAt)} · {trip.distanceKm.toFixed(1)} km</option>)}
             </select>
           </label>
