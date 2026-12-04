@@ -33,12 +33,12 @@ export function serializeTrip(row: any): Trip {
   const storedXpEarned = Number(row.xp_earned ?? 0);
   const xpBreakdown = metadata.xpBreakdown ?? {
     version: "legacy",
-    eligible: xpEarned > 0,
+    eligible: storedXpEarned > 0,
     rewardEligible: row.mode === "gps",
-    subtotal: xpEarned,
-    cap: xpEarned,
-    total: xpEarned,
-    items: [{ code: "safety", label: "Legacy XP award", points: xpEarned, detail: "This trip was recorded before XP Engine v2." }],
+    subtotal: storedXpEarned,
+    cap: storedXpEarned,
+    total: storedXpEarned,
+    items: [{ code: "safety", label: "Legacy XP award", points: storedXpEarned, detail: "This trip was recorded before XP Engine v2." }],
     note: "Legacy trip retained for compatibility.",
   };
   const previewOnly =
