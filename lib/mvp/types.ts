@@ -1,5 +1,5 @@
 export type TripMode = "simulation" | "gps";
-export type DriverLevel = "Bronze" | "Silver" | "Gold" | "Platinum" | "Elite" | "Legend";
+export type DriverLevel = `Level ${number}`;
 
 export type XpBreakdownCode =
   | "completion"
@@ -8,6 +8,9 @@ export type XpBreakdownCode =
   | "clean_trip"
   | "gps_quality"
   | "streak"
+  | "exposure_factor"
+  | "quality_factor"
+  | "confirmed_total"
   | "cap"
   | "eligibility";
 
