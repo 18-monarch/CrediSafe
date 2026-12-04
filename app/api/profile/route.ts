@@ -9,12 +9,12 @@ const schema = z.object({
   city: z.string().trim().min(2).max(80),
 });
 
+export async function PATCH(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) {
     return apiError("Cross-origin request rejected", 403);
   }
 
-export async function PATCH(request: Request) {
   const auth = await requireUser();
   if (auth.error || !auth.supabase || !auth.user) return apiError(auth.error ?? "Unauthorized", auth.status);
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
