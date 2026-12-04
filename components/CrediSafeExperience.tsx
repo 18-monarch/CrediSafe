@@ -31,7 +31,7 @@ function Content() {
               <Reveal><div className="eyebrow"><i /> Safe mobility intelligence</div></Reveal>
               <Reveal delay={0.05}><h1>Drive safe.<br /><span>Earn with evidence.</span></h1></Reveal>
               <Reveal delay={0.1}>
-                <p>CrediSafe’s Android app records GPS, motion and mobility evidence during a real journey. Its backend checks persisted telemetry before confirming driving results, XP or rewards. The website is a separate account companion for profile and vehicle details; browser GPS measurements remain in the current page session only.</p>
+                <p>CrediSafe’s Android app records GPS, motion and mobility evidence during a real journey. Its backend checks persisted telemetry before confirming driving results, XP or rewards. After signing in, you can explicitly connect your website account to an existing Android account from Account connection. The website then reads verified progress from the Android API; browser GPS remains session-only.</p>
               </Reveal>
               <Reveal delay={0.14} className="hero-actions">
                 <a href="#journey" className="primary-button">Explore the product <ArrowIcon /></a>
@@ -86,10 +86,10 @@ function Content() {
             <div className="story-copy">
               <Reveal><div className="section-kicker gold"><FuelIcon /> Verified value</div></Reveal>
               <Reveal delay={0.05}><h2>Rewards begin with a verified journey.</h2></Reveal>
-              <Reveal delay={0.1}><p>Only server-confirmed Android journeys can create spendable reward points. The website does not offer sample vouchers, fictional partner balances or redemption codes. Partner redemption and web-to-Android account linking are not available here yet.</p></Reveal>
+              <Reveal delay={0.1}><p>Only server-confirmed Android journeys can create reward points. Once accounts are connected, the website can display the authoritative Android balance. Partner redemption, fuel cashback and FASTag offers still require real provider integrations and agreements.</p></Reveal>
               <Reveal delay={0.14} className="reward-card-main">
-                <div><small>Reward source</small><strong>Android verified ledger</strong><span>Website reward account not connected</span></div>
-                <b>Not linked</b>
+                <div><small>Reward source</small><strong>Android verified ledger</strong><span>Connect your account to view verified progress</span></div>
+                <b>Link required</b>
               </Reveal>
               <Reveal delay={0.18} className="reward-pills"><span>Verified points only</span><span>No web vouchers</span><span>Partner link pending</span></Reveal>
             </div>
@@ -133,7 +133,7 @@ function Content() {
               <div className="pilot-proof-grid">
                 <Reveal delay={0.12}><article><span>01</span><h3>Android telematics</h3><p>GPS, motion sensors and interrupted-journey handling.</p></article></Reveal>
                 <Reveal delay={0.16}><article><span>02</span><h3>Server decisions</h3><p>Confirmed XP and rewards require validated journey evidence.</p></article></Reveal>
-                <Reveal delay={0.2}><article><span>03</span><h3>Website account</h3><p>Real profile and vehicle details, without local sample records.</p></article></Reveal>
+                <Reveal delay={0.2}><article><span>03</span><h3>Account connection</h3><p>Explicitly link the website profile to the Android account that owns verified journeys and progress.</p></article></Reveal>
                 <Reveal delay={0.24}><article><span>04</span><h3>Browser GPS preview</h3><p>Foreground route measurements are session-only and do not create verified trip records.</p></article></Reveal>
               </div>
               <Reveal delay={0.28} className="pilot-trust-line"><i /> No synthetic scores, accounts, vouchers or rankings.</Reveal>
@@ -145,7 +145,7 @@ function Content() {
           <div className="section-shell final-copy">
             <Reveal><div className="section-kicker">CrediSafe</div></Reveal>
             <Reveal delay={0.05}><h2>Real journeys. Evidence-led progress.</h2></Reveal>
-            <Reveal delay={0.1}><p>Use Android to record journeys and receive server-confirmed progress. Use the website to manage its separate profile and vehicle account; browser GPS is a session-only route preview.</p></Reveal>
+            <Reveal delay={0.1}><p>Use Android to record journeys and receive server-confirmed progress. Sign in to the website to manage your profile and vehicles, then connect your Android account to view verified trips and progress. Browser GPS remains a session-only route preview.</p></Reveal>
             <Reveal delay={0.14} className="hero-actions centered">
               <a href="/app/dashboard" className="primary-button">Open CrediSafe</a>
               <a href="#hero" className="secondary-button">Back to top</a>
