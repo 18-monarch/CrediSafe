@@ -11,6 +11,11 @@ const schema = z.object({
   isPrimary: z.boolean().default(true),
 });
 
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== new URL(request.url).origin) {
+    return apiError("Cross-origin request rejected", 403);
+  }
+
 export async function POST(request: Request) {
   const auth = await requireUser();
   if (auth.error || !auth.supabase || !auth.user) return apiError(auth.error ?? "Unauthorized", auth.status);
