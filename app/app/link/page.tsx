@@ -50,7 +50,7 @@ export default function AccountLinkPage() {
         title="Connect your Android account."
         description="Link your website sign-in to the Android account that owns your verified journeys and reward ledger. The connection is explicit and never based on matching email addresses."
       />
-      <section className="mvp-panel mvp-form" style={{ maxWidth: 680 }}>
+      <form className="mvp-panel mvp-form" style={{ maxWidth: 680 }} onSubmit={submit}>
         {linked ? (
           <>
             <div className="mvp-panel-title"><div><span>Connected</span><h3>Unified account is active</h3></div><ShieldCheck size={24} /></div>
@@ -67,7 +67,7 @@ export default function AccountLinkPage() {
               <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} required />
               <span>I confirm I control both accounts and authorize CrediSafe to link them and import my website profile and saved vehicle details into the Android account. I understand trips, telemetry, XP and reward ledgers are not copied or re-awarded.</span>
             </label>
-            <button className="mvp-button primary" disabled={busy || !consent || !email.trim() || password.length < 8}>
+            <button type="submit" className="mvp-button primary" disabled={busy || !consent || !email.trim() || password.length < 8}>
               <Link2 size={17} /> {busy ? "Connecting account…" : "Verify and link account"}
             </button>
             <small className="mvp-form-note">If you already have an Android account, use its exact credentials. If you are creating your first Android account, provide a display name. Older guest-only beta accounts may need to be upgraded on the original Android installation before they can be linked.</small>
@@ -75,7 +75,7 @@ export default function AccountLinkPage() {
         )}
         {message && <p role="status">{message}</p>}
         {error && <p role="alert" className="mvp-error">{error}</p>}
-      </section>
+      </form>
     </>
   );
 }
