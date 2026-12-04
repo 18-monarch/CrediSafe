@@ -10,25 +10,30 @@ import {
   resolveStreak,
 } from "../lib/mvp/scoring";
 
-test("safe-city simulation produces a transparent XP breakdown", () => {
+test("safe-city simulation uses Android XP_RULESET_V1 as a preview only", () => {
   const trip = createSimulatedTrip(null, "safe_city");
   assert.equal(trip.safetyScore, 97);
-  assert.equal(trip.xpEarned, 176);
+  assert.equal(trip.xpEarned, 25);
   assert.equal(trip.rewardPointsEarned, 0);
-  assert.equal(trip.xpBreakdown.version, "2.0");
-  assert.equal(trip.xpBreakdown.total, 176);
+  assert.equal(trip.xpBreakdown.version, "XP_RULESET_V1");
+  assert.equal(trip.xpBreakdown.total, 25);
+  assert.equal(trip.xpBreakdown.rewardEligible, false);
   assert.equal(trip.distanceKm, 8.4);
   assert.equal(trip.mode, "simulation");
+  assert.match(trip.xpBreakdown.note, /does not change your account XP/i);
 });
 
-test("driver levels and in-level progress follow the documented thresholds", () => {
-  assert.equal(levelFromXp(0), "Bronze");
-  assert.equal(levelFromXp(500), "Silver");
-  assert.equal(levelFromXp(1000), "Gold");
-  assert.equal(levelFromXp(2000), "Platinum");
-  assert.equal(levelFromXp(3500), "Elite");
-  assert.equal(levelFromXp(5500), "Legend");
-  assert.equal(levelProgress(750).progress, 50);
+test("driver levels and progress use Android's numeric level formula", () => {
+  assert.equal(levelFromXp(0), "Level 1");
+  assert.equal(levelFromXp(99), "Level 1");
+  assert.equal(levelFromXp(100), "Level 2");
+  assert.equal(levelFromXp(282), "Level 2");
+  assert.equal(levelFromXp(283), "Level 3");
+  assert.equal(levelFromXp(520), "Level 4");
+  assert.equal(levelFromXp(800), "Level 5");
+  assert.equal(levelFromXp(2700), "Level 10");
+  assert.equal(levelProgress(750).progress, 82);
+  assert.equal(levelProgress(750).remaining, 50);
 });
 
 test("haversine distance is geographically reasonable", () => {
@@ -51,15 +56,16 @@ test("web GPS does not invent a posted 60 km/h limit or award confirmed XP", () 
   });
   assert.equal(trip.majorOverspeedEvents, 0);
   assert.equal(trip.overspeedEvents, 0);
-  assert.equal(trip.xpBreakdown.version, "WEB_GPS_PREVIEW_V3");
+  assert.equal(trip.xpBreakdown.version, "WEB_GPS_PREVIEW_V4");
+  assert.equal(trip.safetyScore, 0, "Browser GPS has no verified safety score");
   assert.equal(trip.rewardPointsEarned, 0);
   assert.ok(trip.maximumSpeedKmh >= 86);
   assert.equal(trip.xpEarned, 0, "A 20-second test trip is too short for XP");
 });
 
-test("eligible GPS trips separate lifetime XP from spendable reward points", () => {
+test("shared XP formula is an estimate only and never mints web rewards", () => {
   const result = calculateXpBreakdown({
-    mode: "gps",
+    mode: "simulation",
     safetyScore: 97,
     distanceKm: 8.4,
     durationSeconds: 900,
@@ -69,9 +75,13 @@ test("eligible GPS trips separate lifetime XP from spendable reward points", () 
     streakDays: 4,
     firstTripOfDay: true,
   });
-  assert.equal(result.xpEarned, 206);
-  assert.equal(result.rewardPointsEarned, 103);
-  assert.ok(result.xpBreakdown.items.some((item) => item.code === "streak"));
+  assert.equal(result.xpEarned, 25);
+  assert.equal(result.rewardPointsEarned, 0);
+  assert.equal(result.xpBreakdown.version, "XP_RULESET_V1");
+  assert.equal(result.xpBreakdown.rewardEligible, false);
+  assert.ok(result.xpBreakdown.items.some((item) => item.code === "exposure_factor"));
+  assert.ok(result.xpBreakdown.items.some((item) => item.code === "quality_factor"));
+  assert.ok(result.xpBreakdown.items.some((item) => item.code === "confirmed_total"));
 });
 
 test("streak bonus is awarded only on the first trip of a new day", () => {
