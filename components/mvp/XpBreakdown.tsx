@@ -11,6 +11,9 @@ const iconMap: Record<XpBreakdownCode, ReactNode> = {
   clean_trip: <Sparkles size={16} />,
   gps_quality: <Satellite size={16} />,
   streak: <Trophy size={16} />,
+  exposure_factor: <Route size={16} />,
+  quality_factor: <Satellite size={16} />,
+  confirmed_total: <CheckCircle2 size={16} />,
   cap: <Zap size={16} />,
   eligibility: <ShieldCheck size={16} />,
 };
@@ -21,8 +24,8 @@ export function XpBreakdownCard({ trip, compact = false }: { trip: Trip; compact
     <section className={`mvp-xp-breakdown ${compact ? "compact" : ""} ${breakdown.eligible ? "eligible" : "ineligible"}`}>
       <div className="mvp-xp-breakdown-head">
         <div>
-          <span>XP Engine {breakdown.version}</span>
-          <h3>{breakdown.eligible ? "How your XP was calculated" : "Why no XP was awarded"}</h3>
+          <span>CrediSafe ruleset · {breakdown.version}</span>
+          <h3>{breakdown.eligible ? "Estimated XP preview" : "Why no verified XP was awarded"}</h3>
         </div>
         <div className="mvp-xp-total">
           <strong>{trip.xpEarned > 0 ? `+${trip.xpEarned}` : "0"}</strong>
@@ -41,8 +44,8 @@ export function XpBreakdownCard({ trip, compact = false }: { trip: Trip; compact
       </div>
 
       <div className="mvp-xp-summary">
-        <div><Zap size={16} /><span><small>Lifetime progress</small><strong>+{trip.xpEarned} XP</strong></span></div>
-        <div><Award size={16} /><span><small>Spendable value</small><strong>+{trip.rewardPointsEarned} points</strong></span></div>
+        <div><Zap size={16} /><span><small>Estimated XP · not credited</small><strong>{trip.xpEarned} XP</strong></span></div>
+        <div><Award size={16} /><span><small>Confirmed reward points</small><strong>0 points</strong></span></div>
       </div>
       <p className="mvp-xp-note">{breakdown.note}</p>
     </section>
