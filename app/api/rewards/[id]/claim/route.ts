@@ -1,15 +1,13 @@
-import { requireUser } from "@/lib/server/auth";
-import { apiError, apiSuccess } from "@/lib/server/http";
+import { apiError } from "@/lib/server/http";
 
-export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = await requireUser();
-  if (auth.error || !auth.supabase || !auth.user) return apiError(auth.error ?? "Unauthorized", auth.status);
-  const { id } = await context.params;
-
-  const { data, error } = await auth.supabase.rpc("claim_reward", { p_reward_id: id });
-  if (error) {
-    const status = error.message.toLowerCase().includes("insufficient") ? 409 : 500;
-    return apiError(error.message, status);
-  }
-  return apiSuccess({ claimId: data }, 201);
+/**
+ * Web voucher issuance has been removed. Do not call the legacy Supabase
+ * claim_reward RPC from this route; the web account is not linked to the
+ * Android verified reward ledger.
+ */
+export async function POST() {
+  return apiError(
+    "Website reward redemption is unavailable. Verified rewards are managed by the Android server ledger.",
+    410,
+  );
 }

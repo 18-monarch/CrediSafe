@@ -21,9 +21,9 @@ import { MvpProvider, useMvp } from "./MvpProvider";
 
 const nav = [
   { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/app/trip", label: "Start a trip", icon: Gauge },
-  { href: "/app/trips", label: "Trip history", icon: History },
-  { href: "/app/vision", label: "Video verification", icon: Camera },
+  { href: "/app/trip", label: "Record a route", icon: Gauge },
+  { href: "/app/trips", label: "Route history", icon: History },
+  { href: "/app/vision", label: "Video evidence", icon: Camera },
   { href: "/app/rewards", label: "Rewards", icon: Award },
   { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/app/profile", label: "Profile & vehicle", icon: UserRound },
@@ -42,6 +42,8 @@ function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { snapshot, message, clearMessage } = useMvp();
+  const connected = snapshot.backendMode === "supabase";
+  const driverName = snapshot.profile.fullName.trim() || "Account";
 
   async function signOut() {
     const supabase = createClient();
@@ -75,10 +77,10 @@ function Shell({ children }: { children: ReactNode }) {
 
         <div className="mvp-sidebar-foot">
           <div className="mvp-mode-card">
-            <span className={`mvp-status-dot ${snapshot.backendMode === "supabase" ? "live" : "demo"}`} />
+            <span className={`mvp-status-dot ${connected ? "live" : "demo"}`} />
             <div>
-              <strong>{snapshot.backendMode === "supabase" ? "Supabase connected" : "Local mode"}</strong>
-              <small>{snapshot.backendMode === "supabase" ? "Secure cloud persistence" : "Stored on this device"}</small>
+              <strong>{connected ? "Supabase connected" : "Account data unavailable"}</strong>
+              <small>{connected ? "Authenticated cloud data" : "No local demo fallback"}</small>
             </div>
           </div>
           <button className="mvp-nav-action" onClick={signOut}><LogOut size={18} /> Exit CrediSafe</button>
@@ -95,8 +97,8 @@ function Shell({ children }: { children: ReactNode }) {
             <span>{snapshot.vehicles.find((vehicle) => vehicle.isPrimary)?.registrationNumber ?? "No vehicle added"}</span>
           </div>
           <div className="mvp-driver-pill">
-            <span>{snapshot.profile.fullName.slice(0, 1).toUpperCase()}</span>
-            <div><strong>{snapshot.profile.fullName}</strong><small>{snapshot.profile.level} · {snapshot.profile.totalXp.toLocaleString("en-IN")} XP</small></div>
+            <span>{driverName.slice(0, 1).toUpperCase()}</span>
+            <div><strong>{driverName}</strong><small>{connected ? snapshot.profile.city || "CrediSafe account" : "Not connected"}</small></div>
           </div>
         </header>
 
@@ -107,7 +109,16 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        <main className="mvp-content">{children}</main>
+        <main className="mvp-content">
+          {connected ? children : (
+            <section className="mvp-panel">
+              <span className="mvp-eyebrow">Account connection required</span>
+              <h1>Live account data is unavailable.</h1>
+              <p>CrediSafe no longer creates a sample profile, vehicle, journey, XP balance or reward catalogue. Configure the production Supabase connection and sign in to load your real account records.</p>
+              <Link className="mvp-button primary" href="/login">Return to sign in</Link>
+            </section>
+          )}
+        </main>
       </div>
     </div>
   );

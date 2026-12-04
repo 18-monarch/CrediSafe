@@ -1,116 +1,43 @@
-import type { DriverProfile, LeaderboardEntry, PlateDetection, Reward, RewardClaim, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
-import { levelFromXp } from "@/lib/mvp/scoring";
+import type { DriverProfile, PlateDetection, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
 
 export function serializeProfile(row: any): DriverProfile {
-  const totalXp = Number(row.total_xp ?? 0);
   return {
     id: row.id,
-    fullName: row.full_name || "CrediSafe Driver",
-    city: row.city || "India",
-    totalXp,
-    rewardPoints: Number(row.reward_points ?? 0),
-    level: row.level || levelFromXp(totalXp),
-    currentStreak: Number(row.current_streak ?? 0),
-    bestStreak: Number(row.best_streak ?? 0),
-    lastTripDate: row.last_trip_date ?? null,
+    fullName: row.full_name ?? "",
+    city: row.city || "",
   };
 }
 
 export function serializeVehicle(row: any): Vehicle {
+  const status = row.verification_status;
   return {
     id: row.id,
     registrationNumber: row.registration_number,
     makeModel: row.make_model,
     vehicleType: row.vehicle_type,
     isPrimary: Boolean(row.is_primary),
-    verificationStatus: row.verification_status,
+    // The old "simulated" state was only a placeholder, not verification.
+    verificationStatus:
+      status === "verified" || status === "video_matched" ? status : "pending",
     createdAt: row.created_at,
   };
 }
 
 export function serializeTrip(row: any): Trip {
-  const metadata = row.metadata && typeof row.metadata === "object" ? row.metadata : {};
-  const storedXpEarned = Number(row.xp_earned ?? 0);
-  const xpBreakdown = metadata.xpBreakdown ?? {
-    version: "legacy",
-    eligible: storedXpEarned > 0,
-    rewardEligible: row.mode === "gps",
-    subtotal: storedXpEarned,
-    cap: storedXpEarned,
-    total: storedXpEarned,
-    items: [{ code: "safety", label: "Legacy XP award", points: storedXpEarned, detail: "This trip was recorded before XP Engine v2." }],
-    note: "Legacy trip retained for compatibility.",
-  };
-  const previewOnly =
-    metadata.accountAwardStatus === "PREVIEW_ONLY" ||
-    metadata.accountAwardStatus === "LEGACY_UNVERIFIED_PREVIEW" ||
-    String(xpBreakdown.version ?? "").startsWith("WEB_GPS_PREVIEW_") ||
-    String(xpBreakdown.version ?? "") === "XP_RULESET_V1";
-  const xpEarned = previewOnly
-    ? Math.max(0, Number(xpBreakdown.total ?? 0))
-    : storedXpEarned;
-  const rewardPointsEarned = previewOnly
-    ? 0
-    : Number(metadata.rewardPointsEarned ?? 0);
-
   return {
     id: row.id,
-    mode: row.mode,
-    vehicleId: row.vehicle_id,
+    mode: "gps",
+    vehicleId: row.vehicle_id ?? null,
     startedAt: row.started_at,
     endedAt: row.ended_at,
     distanceKm: Number(row.distance_km ?? 0),
     durationSeconds: Number(row.duration_seconds ?? 0),
     averageSpeedKmh: Number(row.average_speed_kmh ?? 0),
     maximumSpeedKmh: Number(row.maximum_speed_kmh ?? 0),
-    overspeedEvents: Number(row.overspeed_events ?? 0),
-    majorOverspeedEvents: Number(row.major_overspeed_events ?? 0),
     gpsQuality: Number(row.gps_quality ?? 0),
-    safetyScore: Number(row.safety_score ?? 0),
-    xpEarned,
-    rewardPointsEarned,
-    xpBreakdown,
-    events: Array.isArray(row.events) ? row.events : [],
+    pointCount: Number(row.metadata?.pointCount ?? 0),
   };
 }
-
-export function serializeReward(row: any): Reward {
-  return {
-    id: row.id,
-    title: row.title,
-    description: row.description,
-    rewardType: row.reward_type,
-    pointsCost: Number(row.points_cost),
-    partnerName: row.partner_name,
-    simulated: Boolean(row.simulated),
-  };
-}
-
-export function serializeClaim(row: any): RewardClaim {
-  return {
-    id: row.id,
-    rewardId: row.reward_id,
-    rewardTitle: row.rewards?.title ?? "Reward",
-    pointsSpent: Number(row.points_spent),
-    voucherCode: row.voucher_code,
-    status: row.status,
-    createdAt: row.created_at,
-  };
-}
-
-export function serializeLeaderboard(row: any, currentUserId: string, rank: number): LeaderboardEntry {
-  const totalXp = Number(row.total_xp ?? 0);
-  return {
-    id: row.id,
-    name: row.full_name || "CrediSafe Driver",
-    city: row.city || "India",
-    totalXp,
-    level: row.level || levelFromXp(totalXp),
-    rank,
-    isCurrentUser: row.id === currentUserId,
-  };
-}
-
 
 export function serializeVideoAnalysis(row: any, detections: any[] = []): VideoAnalysis {
   const result = row.result && typeof row.result === "object" ? row.result : {};

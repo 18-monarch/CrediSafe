@@ -1,47 +1,7 @@
-export type TripMode = "simulation" | "gps";
-export type DriverLevel = `Level ${number}`;
-
-export type XpBreakdownCode =
-  | "completion"
-  | "safety"
-  | "distance"
-  | "clean_trip"
-  | "gps_quality"
-  | "streak"
-  | "exposure_factor"
-  | "quality_factor"
-  | "confirmed_total"
-  | "cap"
-  | "eligibility";
-
-export interface XpBreakdownItem {
-  code: XpBreakdownCode;
-  label: string;
-  points: number;
-  detail: string;
-}
-
-export interface XpBreakdown {
-  version: string;
-  eligible: boolean;
-  rewardEligible: boolean;
-  subtotal: number;
-  cap: number;
-  total: number;
-  items: XpBreakdownItem[];
-  note: string;
-}
-
 export interface DriverProfile {
   id: string;
   fullName: string;
   city: string;
-  totalXp: number;
-  rewardPoints: number;
-  level: DriverLevel;
-  currentStreak: number;
-  bestStreak: number;
-  lastTripDate: string | null;
 }
 
 export interface Vehicle {
@@ -50,7 +10,7 @@ export interface Vehicle {
   makeModel: string;
   vehicleType: "car" | "bike" | "scooter" | "other";
   isPrimary: boolean;
-  verificationStatus: "simulated" | "pending" | "video_matched" | "verified";
+  verificationStatus: "pending" | "video_matched" | "verified";
   createdAt: string;
 }
 
@@ -63,17 +23,9 @@ export interface GpsPoint {
   heading: number | null;
 }
 
-export interface SafetyEvent {
-  type: "minor_overspeed" | "major_overspeed" | "gps_quality";
-  severity: "low" | "medium" | "high";
-  penalty: number;
-  atSeconds: number;
-  detail: string;
-}
-
 export interface Trip {
   id: string;
-  mode: TripMode;
+  mode: "gps";
   vehicleId: string | null;
   startedAt: string;
   endedAt: string;
@@ -81,46 +33,9 @@ export interface Trip {
   durationSeconds: number;
   averageSpeedKmh: number;
   maximumSpeedKmh: number;
-  overspeedEvents: number;
-  majorOverspeedEvents: number;
   gpsQuality: number;
-  safetyScore: number;
-  xpEarned: number;
-  rewardPointsEarned: number;
-  xpBreakdown: XpBreakdown;
-  events: SafetyEvent[];
+  pointCount: number;
 }
-
-export interface Reward {
-  id: string;
-  title: string;
-  description: string;
-  rewardType: "fuel" | "fastag" | "ev" | "insurance";
-  pointsCost: number;
-  partnerName: string;
-  simulated: boolean;
-}
-
-export interface RewardClaim {
-  id: string;
-  rewardId: string;
-  rewardTitle: string;
-  pointsSpent: number;
-  voucherCode: string;
-  status: "claimed" | "redeemed" | "expired";
-  createdAt: string;
-}
-
-export interface LeaderboardEntry {
-  id: string;
-  name: string;
-  city: string;
-  totalXp: number;
-  level: DriverLevel;
-  rank: number;
-  isCurrentUser?: boolean;
-}
-
 
 export interface PlateDetection {
   plate: string;
@@ -222,20 +137,13 @@ export interface MvpSnapshot {
   profile: DriverProfile;
   vehicles: Vehicle[];
   trips: Trip[];
-  rewards: Reward[];
-  claims: RewardClaim[];
-  leaderboard: LeaderboardEntry[];
   videoAnalyses: VideoAnalysis[];
-  backendMode: "supabase" | "local-demo";
+  backendMode: "supabase" | "unconfigured" | "unavailable";
 }
 
 export interface TripResultInput {
-  mode: TripMode;
   vehicleId?: string | null;
   startedAt: string;
   endedAt: string;
-  points?: GpsPoint[];
-  simulationPreset?: "safe_city" | "mixed_city";
-  streakDays?: number;
-  firstTripOfDay?: boolean;
+  points: GpsPoint[];
 }
