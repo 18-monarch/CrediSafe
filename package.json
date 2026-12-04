@@ -10,10 +10,7 @@
     "check": "npm run test && npm run typecheck && npm run build",
     "test": "tsx --test tests/*.test.ts",
     "dev:web": "next dev",
-    "dev:vision": "python -m uvicorn vision_service.app.main:app --host 127.0.0.1 --port 8000 --reload",
-    "vision:check": "python -m compileall vision_service",
-    "vision:test": "python -m unittest discover vision_service/tests",
-    "check:all": "npm run test && npm run vision:test && npm run typecheck && npm run build"
+    "check:all": "npm run test && npm run typecheck && npm run build"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.0",

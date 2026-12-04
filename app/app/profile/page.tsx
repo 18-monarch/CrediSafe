@@ -72,9 +72,7 @@ export default function ProfilePage() {
                   <CheckCircle2 size={15} />
                   {vehicle.verificationStatus === "verified"
                     ? "officially verified"
-                    : vehicle.verificationStatus === "video_matched"
-                      ? "plate matched in video"
-                      : "pending verification"}
+                    : "pending verification"}
                 </span>
                 {vehicle.isPrimary && <b>Primary</b>}
               </div>

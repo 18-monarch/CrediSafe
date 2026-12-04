@@ -1,4 +1,4 @@
-import type { DriverProfile, PlateDetection, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
+import type { DriverProfile, Trip, Vehicle } from "@/lib/mvp/types";
 
 export function serializeProfile(row: any): DriverProfile {
   return {
@@ -18,7 +18,7 @@ export function serializeVehicle(row: any): Vehicle {
     isPrimary: Boolean(row.is_primary),
     // The old "simulated" state was only a placeholder, not verification.
     verificationStatus:
-      status === "verified" || status === "video_matched" ? status : "pending",
+      status === "verified" ? "verified" : "pending",
     createdAt: row.created_at,
   };
 }
@@ -39,97 +39,3 @@ export function serializeTrip(row: any): Trip {
   };
 }
 
-export function serializeVideoAnalysis(row: any, detections: any[] = []): VideoAnalysis {
-  const result = row.result && typeof row.result === "object" ? row.result : {};
-  const detector = result.detector && typeof result.detector === "object" ? result.detector : {};
-  const video = result.video && typeof result.video === "object" ? result.video : {};
-  const summary = result.summary && typeof result.summary === "object" ? result.summary : {};
-  const compliance = result.compliance && typeof result.compliance === "object" ? result.compliance : {};
-  const mappedDetections: PlateDetection[] = detections.map((item) => ({
-    plate: item.plate,
-    stateCode: item.state_code ?? item.plate?.slice(0, 2) ?? "",
-    firstSeenSec: Number(item.first_seen_sec ?? 0),
-    lastSeenSec: Number(item.last_seen_sec ?? item.first_seen_sec ?? 0),
-    bbox: item.bbox ?? { x1: 0, y1: 0, x2: 0, y2: 0 },
-    readCount: Number(item.read_count ?? 0),
-    ocrConfidence: Number(item.ocr_confidence ?? 0),
-    confidence: Number(item.confidence ?? 0),
-    matchesExpectedPlate: Boolean(item.matches_expected_plate),
-    evidenceImage: item.evidence_image ?? null,
-  }));
-
-  const mapCheck = (value: any, fallbackNote: string) => ({
-    status: ["observed", "review_required", "not_detected", "not_analyzed"].includes(value?.status)
-      ? value.status
-      : "not_analyzed",
-    confidence: value?.confidence === undefined ? undefined : Number(value.confidence),
-    note: String(value?.note ?? fallbackNote),
-  });
-
-  return {
-    id: row.id,
-    tripId: row.trip_id ?? null,
-    vehicleId: row.vehicle_id ?? null,
-    originalFilename: row.original_filename ?? "video",
-    status: row.status === "failed" ? "failed" : "completed",
-    analysisVersion: row.analysis_version ?? result.analysis_version ?? "vision-fusion-v3",
-    resultState: ["matched", "mismatch", "plate_detected", "low_confidence", "unreadable", "no_plate"].includes(result.result_state)
-      ? result.result_state
-      : Boolean(row.matched_registered_plate ?? result.matched_registered_plate) ? "matched" : mappedDetections.length ? "mismatch" : "no_plate",
-    detector: {
-      plateLocator: detector.plate_locator ?? "vehicle-guided-opencv-hybrid",
-      ocr: detector.ocr ?? "tesseract-multipass",
-      behaviourModel: detector.behaviour_model ?? null,
-      helmetModel: detector.helmet_model ?? null,
-    },
-    expectedPlate: row.expected_plate ?? result.expected_plate ?? null,
-    matchedRegisteredPlate: Boolean(row.matched_registered_plate ?? result.matched_registered_plate),
-    matchedPlate: row.matched_plate ?? result.matched_plate ?? null,
-    detections: mappedDetections,
-    observations: (Array.isArray(result.observations) ? result.observations : []).map((item: any) => ({
-      type: String(item.type ?? "observation"),
-      label: String(item.label ?? "Observation"),
-      status: ["observed", "review_required", "not_detected", "not_analyzed"].includes(item.status) ? item.status : "review_required",
-      confidence: Number(item.confidence ?? 0),
-      firstSeenSec: Number(item.first_seen_sec ?? 0),
-      lastSeenSec: Number(item.last_seen_sec ?? item.first_seen_sec ?? 0),
-      occurrences: Number(item.occurrences ?? 1),
-      bbox: item.bbox ?? { x1: 0, y1: 0, x2: 0, y2: 0 },
-      source: String(item.source ?? "vision-service"),
-      reviewRequired: Boolean(item.review_required ?? item.status === "review_required"),
-      note: String(item.note ?? "Review the original footage before taking action."),
-    })),
-    evidenceFrames: (Array.isArray(result.evidence_frames) ? result.evidence_frames : []).map((item: any) => ({
-      kind: item.kind ?? "scene",
-      title: String(item.title ?? "Evidence frame"),
-      timestampSec: Number(item.timestamp_sec ?? 0),
-      confidence: Number(item.confidence ?? 0),
-      imageDataUrl: String(item.image_data_url ?? ""),
-    })).filter((item: any) => item.imageDataUrl.startsWith("data:image/")),
-    compliance: {
-      vehiclePresence: mapCheck(compliance.vehicle_presence, "Vehicle presence was not analysed."),
-      helmet: mapCheck(compliance.helmet, "Helmet status was not analysed."),
-      phoneUse: mapCheck(compliance.phone_use, "Phone interaction was not analysed."),
-      trafficSignal: mapCheck(compliance.traffic_signal, "Traffic signal visibility was not analysed."),
-      laneDiscipline: mapCheck(compliance.lane_discipline, "Lane discipline was not analysed."),
-    },
-    capabilities: result.capabilities && typeof result.capabilities === "object" ? result.capabilities : {},
-    summary: {
-      uniquePlates: Number(summary.unique_plates ?? mappedDetections.length),
-      rawOcrReads: Number(summary.raw_ocr_reads ?? 0),
-      processingMs: Number(row.processing_ms ?? summary.processing_ms ?? 0),
-      sampledFrames: Number(video.sampled_frames ?? 0),
-      sharpFrames: Number(video.sharp_frames ?? 0),
-      candidateRegions: Number(video.candidate_regions ?? 0),
-      durationSeconds: Number(video.duration_seconds ?? 0),
-      objectsDetected: Number(summary.objects_detected ?? 0),
-      vehicleDetections: Number(summary.vehicle_detections ?? 0),
-      personDetections: Number(summary.person_detections ?? 0),
-      phoneDetections: Number(summary.phone_detections ?? 0),
-      trafficLightDetections: Number(summary.traffic_light_detections ?? 0),
-      helmetDetections: Number(summary.helmet_detections ?? 0),
-    },
-    warnings: Array.isArray(row.warnings) ? row.warnings : Array.isArray(result.warnings) ? result.warnings : [],
-    createdAt: row.created_at ?? new Date().toISOString(),
-  };
-}

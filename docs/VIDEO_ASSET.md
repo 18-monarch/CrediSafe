@@ -11,4 +11,4 @@ Generated website files:
 
 The video audio track is removed because the clip is used as a muted scroll-scrubbed background. Frequent keyframes are included to improve seeking smoothness.
 
-To replace the video later, keep these filenames or update the `<source>` paths in `components/VideoExperience.tsx`. Demo timing uses normalized progress values, so different video durations are supported automatically.
+To replace the video later, keep these filenames or update the `<source>` paths in `components/VideoExperience.tsx`. Scroll-scrub timing uses normalized progress values, so different video durations are supported automatically.

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, CarFront, History, Route, ShieldCheck } from "lucide-react";
+import { CarFront, History, Route, ShieldCheck } from "lucide-react";
 import { formatDate, formatDuration } from "@/components/mvp/Formatters";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { LoadingState, MetricCard, PageHeader } from "@/components/mvp/UI";
@@ -11,7 +11,6 @@ export default function DashboardPage() {
   if (!ready) return <LoadingState />;
 
   const latest = snapshot.trips[0];
-  const latestAnalysis = snapshot.videoAnalyses[0];
   const primaryVehicle = snapshot.vehicles.find((vehicle) => vehicle.isPrimary);
 
   return (
@@ -19,14 +18,13 @@ export default function DashboardPage() {
       <PageHeader
         eyebrow="Driver dashboard"
         title={`Welcome back, ${snapshot.profile.fullName.split(" ")[0] || "driver"}.`}
-        description="Your real web account details, saved vehicles, browser GPS route records and video evidence. Confirmed driving progress remains in the Android server ledger and is not mirrored to this web account."
+        description="Your real web account details, saved vehicles and browser GPS route records. Confirmed driving progress remains in the Android server ledger and is not mirrored to this web account."
         action={<Link className="mvp-button primary" href="/app/profile"><CarFront size={18} /> Manage vehicle</Link>}
       />
 
       <section className="mvp-metrics-grid">
         <MetricCard label="Registered vehicles" value={String(snapshot.vehicles.length)} detail="Saved to your account" icon={<CarFront size={22} />} tone="blue" />
         <MetricCard label="GPS route records" value={String(snapshot.trips.length)} detail="Actual browser captures only" icon={<Route size={22} />} />
-        <MetricCard label="Video analyses" value={String(snapshot.videoAnalyses.length)} detail="Uploaded and processed evidence" icon={<Camera size={22} />} tone="green" />
         <MetricCard label="Verified driving progress" value="Android" detail="XP and reward ledger is not linked to this web account" icon={<ShieldCheck size={22} />} />
       </section>
 
@@ -39,7 +37,6 @@ export default function DashboardPage() {
             <div className="mvp-button-row">
               <Link className="mvp-button primary" href="/app/trip">Record browser GPS route</Link>
               <Link className="mvp-button secondary" href="/app/trips"><History size={17} /> Route history</Link>
-              <Link className="mvp-button secondary" href="/app/vision"><Camera size={17} /> Video evidence</Link>
             </div>
           </div>
           <div className="mvp-score-hero">
@@ -73,7 +70,6 @@ export default function DashboardPage() {
           <div className="mvp-vehicle-number">{primaryVehicle?.registrationNumber ?? "NOT SET"}</div>
           <div className="mvp-status-list">
             <span><i className={primaryVehicle ? "on" : "sim"} /> {primaryVehicle ? "Vehicle details saved" : "Add a vehicle to your profile"}</span>
-            <span><i className={latestAnalysis ? "on" : "sim"} /> {latestAnalysis ? "Video evidence processed" : "No video analysis recorded"}</span>
             <span><i className="sim" /> Official vehicle-data verification is not connected</span>
           </div>
           <Link className="mvp-text-link" href="/app/profile">Manage profile and vehicle →</Link>

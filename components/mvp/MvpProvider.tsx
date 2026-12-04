@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { GpsPoint, MvpSnapshot, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
+import type { GpsPoint, MvpSnapshot, Trip, Vehicle } from "@/lib/mvp/types";
 import { calculateGpsTrip } from "@/lib/mvp/scoring";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -17,7 +17,6 @@ const emptySnapshot = (backendMode: MvpSnapshot["backendMode"]): MvpSnapshot => 
   profile: { id: "", fullName: "", city: "" },
   vehicles: [],
   trips: [],
-  videoAnalyses: [],
   backendMode,
 });
 
@@ -40,11 +39,6 @@ interface MvpContextValue {
     points: GpsPoint[];
     vehicleId?: string | null;
   }) => Promise<Trip>;
-  analyzeVideo: (payload: {
-    file: File;
-    tripId?: string | null;
-    vehicleId?: string | null;
-  }) => Promise<VideoAnalysis>;
   addVehicle: (input: AddVehicleInput) => Promise<void>;
   updateProfile: (input: { fullName: string; city: string }) => Promise<void>;
   clearMessage: () => void;
@@ -135,30 +129,6 @@ export function MvpProvider({ children }: { children: ReactNode }) {
     [run],
   );
 
-  const analyzeVideo = useCallback(
-    (payload: { file: File; tripId?: string | null; vehicleId?: string | null }) =>
-      run(async () => {
-        const vehicleId =
-          payload.vehicleId ??
-          snapshot.vehicles.find((vehicle) => vehicle.isPrimary)?.id ??
-          snapshot.vehicles[0]?.id ??
-          null;
-        const vehicle = snapshot.vehicles.find((item) => item.id === vehicleId) ?? null;
-        const form = new FormData();
-        form.append("video", payload.file);
-        if (payload.tripId) form.append("tripId", payload.tripId);
-        if (vehicleId) form.append("vehicleId", vehicleId);
-        if (vehicle?.registrationNumber) form.append("expectedPlate", vehicle.registrationNumber);
-
-        const response = await fetch("/api/vision/analyze", { method: "POST", body: form });
-        const body = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(body.error ?? "Video analysis failed.");
-        await refresh();
-        return body.data as VideoAnalysis;
-      }, "Video evidence analysed and saved."),
-    [refresh, run, snapshot.vehicles],
-  );
-
   const addVehicle = useCallback(
     (input: AddVehicleInput) =>
       run(async () => {
@@ -197,12 +167,11 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       message,
       refresh,
       completeGpsTrip,
-      analyzeVideo,
       addVehicle,
       updateProfile,
       clearMessage: () => setMessage(null),
     }),
-    [snapshot, ready, busy, message, refresh, completeGpsTrip, analyzeVideo, addVehicle, updateProfile],
+    [snapshot, ready, busy, message, refresh, completeGpsTrip, addVehicle, updateProfile],
   );
 
   return <MvpContext.Provider value={value}>{children}</MvpContext.Provider>;

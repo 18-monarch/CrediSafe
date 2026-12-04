@@ -3,7 +3,7 @@
 CrediSafe is one product with two complementary clients:
 
 - **Android:** the native driving app. It records GPS and phone-motion evidence, persists journeys locally, syncs telemetry and receives server-authoritative validation and reward decisions.
-- **Website:** the account and evidence companion. It manages authenticated profile and vehicle details, can capture and summarize browser GPS routes in the current page session, and hosts reviewable video analysis.
+- **Website:** the account and evidence companion. It manages authenticated profile and vehicle details, can capture and summarize actual browser GPS route measurements in the current page session.
 
 ## Product contract
 
@@ -26,7 +26,6 @@ Android and website currently use separate identity/data systems (custom Android
 | Reward points | Android server ledger | Not displayed |
 | Leaderboard | Verified Android feed | Not connected |
 | Reward redemption | Android integration boundary | Not available |
-| Video observations | Review evidence | Review evidence |
 
 ## Android journey flow
 
@@ -48,13 +47,12 @@ Interrupted journeys remain classified as interrupted and do not earn XP or rewa
 
 - Authenticated profile and vehicle details.
 - In-session browser GPS route measurement only; no server persistence.
-- Video upload and reviewable computer-vision evidence.
 - Authenticated account data loaded from Supabase.
 - No local demo fallback, sample account, synthetic route or website XP calculation. New browser GPS captures are not sent to the legacy XP-coupled trip RPC or persisted.
 
 ## Important safety rule
 
-Video observations do not automatically reduce scores, remove rewards or punish a driver. Signal and lane violations require calibrated camera geometry. Low-confidence findings require review. Unknown or untrusted road speed limits never create speeding penalties.
+Video verification and computer-vision analysis are not part of the current product scope. Unknown or untrusted road speed limits never create speeding penalties.
 
 ## Getting started
 
@@ -66,9 +64,7 @@ Video observations do not automatically reduce scores, remove rewards or punish 
 
 ```powershell
 npm run dev:web
-npm run dev:vision
 npm run typecheck
 npm test
 npm run build
-python -m unittest discover vision_service/tests
 ```

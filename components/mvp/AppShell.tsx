@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Award,
-  Camera,
   CarFront,
   Gauge,
   History,
@@ -23,7 +22,6 @@ const nav = [
   { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/app/trip", label: "Record a route", icon: Gauge },
   { href: "/app/trips", label: "Route history", icon: History },
-  { href: "/app/vision", label: "Video evidence", icon: Camera },
   { href: "/app/rewards", label: "Rewards", icon: Award },
   { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/app/profile", label: "Profile & vehicle", icon: UserRound },
