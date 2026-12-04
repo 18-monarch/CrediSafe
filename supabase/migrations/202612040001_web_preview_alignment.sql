@@ -65,6 +65,17 @@ with check (
   )
 );
 
+-- Mark historical web trips as legacy previews before updating the reader.
+-- Preserve old calculation details in the original row/metadata, but do not
+-- treat these web-side values as Android-confirmed rewards.
+update public.trips
+set metadata = coalesce(metadata, '{}'::jsonb) || jsonb_build_object(
+  'accountAwardStatus', 'LEGACY_UNVERIFIED_PREVIEW',
+  'legacyRulesetVersion', coalesce(metadata ->> 'xpVersion', 'legacy')
+)
+where mode in ('simulation', 'gps')
+  and coalesce(metadata ->> 'accountAwardStatus', '') <> 'PREVIEW_ONLY';
+
 -- 4) Keep the existing RPC signature for backwards-compatible web trip
 -- history. Ignore client XP/reward values and never advance any account state.
 create or replace function public.record_trip_result(
