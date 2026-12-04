@@ -61,7 +61,10 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       throw new Error(body.error ?? "Could not load CrediSafe data");
     }
     const body = await response.json();
-    setSnapshot(body.data as MvpSnapshot);
+    // Supabase web accounts are not yet the Android/Neon verified identity.
+    // Until the read-only Android ledger bridge is connected, do not display
+    // web-only or historical preview accounts as an Android leaderboard.
+    setSnapshot({ ...(body.data as MvpSnapshot), leaderboard: [] });
     setReady(true);
   }, [configured]);
 
