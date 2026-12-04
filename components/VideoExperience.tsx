@@ -19,14 +19,14 @@ const chapters = [
 ] as const;
 
 const demoLabels = [
-  "Vehicle verified",
-  "Trip started",
-  "Journey recorded",
-  "Safety analysed",
-  "+186 XP explained",
-  "+93 reward points",
-  "City rank improved",
-  "Safe trip complete",
+  "Demo vehicle ready",
+  "Simulation started",
+  "Illustrative route",
+  "Synthetic score shown",
+  "~25 XP estimate",
+  "No reward points credited",
+  "Verified ranking not linked",
+  "Preview complete · no account change",
 ];
 
 const demoProgressPoints = [0.08, 0.18, 0.31, 0.44, 0.58, 0.7, 0.83, 0.94] as const;
@@ -278,7 +278,7 @@ function OverlayContent({
   if (chapter === 1) return <JourneyOverlay progress={chapterProgress} />;
   if (chapter === 2) return <ProgressOverlay levelProgress={Math.min(100, Math.round((demo.totalXp / 2000) * 100))} />;
   if (chapter === 3) return <RewardOverlay progress={demo.rewardProgress} />;
-  if (chapter === 4) return <LeaderboardOverlay rank={demo.rank} totalXp={demo.totalXp} />;
+  if (chapter === 4) return <LeaderboardOverlay />;
   if (chapter === 5) return <IntegrationOverlay />;
   if (chapter === 6) return <PilotOverlay />;
   if (chapter === 7) return <DemoOverlay demoStep={demoStep} />;
@@ -293,7 +293,7 @@ function HeroOverlay() {
         <small>Journey intelligence</small>
         <strong>System online</strong>
       </div>
-      <span className="system-state">Live</span>
+      <span className="system-state">Preview</span>
     </div>
   );
 }
@@ -306,8 +306,8 @@ function JourneyOverlay({ progress }: { progress: number }) {
   return (
     <div className="hud-panel journey-hud">
       <div className="hud-panel-head">
-        <span><i className="recording-dot" /> Trip recording active</span>
-        <b>GPS</b>
+        <span><i className="recording-dot" /> Browser route preview</span>
+        <b>DEMO</b>
       </div>
       <div className="journey-gauge">
         <div className="speed-number"><strong>{speed}</strong><small>km/h</small></div>
@@ -329,8 +329,8 @@ function ProgressOverlay({ levelProgress }: { levelProgress: number }) {
   return (
     <div className="hud-panel progress-hud">
       <div className="hud-panel-head">
-        <span>Safe trip recorded</span>
-        <b className="safe-badge">Excellent</b>
+        <span>Illustrative scenario result</span>
+        <b className="safe-badge">DEMO</b>
       </div>
       <div className="progress-core">
         <div className="score-orbit">
@@ -346,7 +346,7 @@ function ProgressOverlay({ levelProgress }: { levelProgress: number }) {
               transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
             />
           </svg>
-          <div><strong>97</strong><small>Safety score</small></div>
+          <div><strong>97</strong><small>Synthetic demo score</small></div>
         </div>
         <div className="xp-stack">
           <motion.strong
@@ -354,10 +354,10 @@ function ProgressOverlay({ levelProgress }: { levelProgress: number }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 220, damping: 18 }}
           >
-            +186 XP
+            ~25 XP
           </motion.strong>
-          <span>Safety + distance + clean-trip bonus</span>
-          <div className="level-progress-row"><small>Gold</small><small>Platinum</small></div>
+          <span>Illustrative estimate · not credited to any account</span>
+          <div className="level-progress-row"><small>Level 1</small><small>Level 2</small></div>
           <div className="level-progress"><motion.span initial={{ width: "48%" }} animate={{ width: `${levelProgress}%` }} transition={{ duration: 1.1, delay: 0.25 }} /></div>
           <div className="xp-particles">
             {particles.map((particle) => (
@@ -387,10 +387,10 @@ function RewardOverlay({ progress }: { progress: number }) {
         <span className="reward-orbit" />
       </div>
       <div className="reward-copy">
-        <span className="gold-label">Reward progress</span>
-        <strong>Fuel reward +9%</strong>
-        <p>Safe driving converted into useful value.</p>
-        <div className="reward-level"><span>₹200 Fuel Voucher</span><b>{progress}%</b></div>
+        <span className="gold-label">Partner catalogue preview</span>
+        <strong>0 verified reward points</strong>
+        <p>Website previews do not create spendable value. Android account linking is not yet available.</p>
+        <div className="reward-level"><span>Redemption unavailable</span><b>Demo</b></div>
         <div className="gold-progress"><motion.span initial={{ width: `${Math.max(0, progress - 9)}%` }} animate={{ width: `${progress}%` }} transition={{ duration: 1.2 }} /></div>
       </div>
       <motion.div className="reward-shimmer" animate={{ x: ["-160%", "260%"] }} transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 1.2 }} />
@@ -398,21 +398,11 @@ function RewardOverlay({ progress }: { progress: number }) {
   );
 }
 
-function LeaderboardOverlay({ rank, totalXp }: { rank: number; totalXp: number }) {
+function LeaderboardOverlay() {
   return (
     <div className="hud-panel leaderboard-hud">
-      <div className="hud-panel-head"><span>City leaderboard</span><b>Weekly</b></div>
-      <div className="rank-morph">
-        <motion.span initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0.35, y: -5 }}>#{rank + 2}</motion.span>
-        <motion.i animate={{ y: [5, -3, 5] }} transition={{ duration: 1.5, repeat: Infinity }}>↑</motion.i>
-        <motion.strong initial={{ scale: 0.72, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 180 }}>#{rank}</motion.strong>
-      </div>
-      <div className="rank-list-mini">
-        <div><span>{Math.max(1, rank - 1)}</span><b>Arjun Verma</b><small>{(totalXp + 30).toLocaleString("en-IN")} XP</small></div>
-        <motion.div className="you" initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}><span>{rank}</span><b>You</b><small>{totalXp.toLocaleString("en-IN")} XP</small></motion.div>
-        <div><span>{rank + 1}</span><b>Rohan Mehta</b><small>{Math.max(0, totalXp - 40).toLocaleString("en-IN")} XP</small></div>
-      </div>
-      <div className="rank-note">Consistency moved you up two places.</div>
+      <div className="hud-panel-head"><span>Verified community rankings</span><b>Not linked</b></div>
+      <div className="rank-note">The website is not connected to the Android verified XP ledger. No demo names, XP totals or ranks are presented as real drivers.</div>
     </div>
   );
 }
