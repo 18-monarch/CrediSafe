@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createDefaultSnapshot } from "@/lib/mvp/demo-data";
 import { calculateGpsTrip, createSimulatedTrip } from "@/lib/mvp/scoring";
-import type { GpsPoint, MvpSnapshot, RewardClaim, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
+import type { GpsPoint, MvpSnapshot, Trip, Vehicle, VideoAnalysis } from "@/lib/mvp/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 const STORAGE_KEY = "credisafe:mvp:v2";
