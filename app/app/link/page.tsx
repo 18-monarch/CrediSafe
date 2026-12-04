@@ -13,6 +13,7 @@ export default function AccountLinkPage() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const linked = snapshot.backendMode === "credisafe";
@@ -31,6 +32,7 @@ export default function AccountLinkPage() {
       const body = await response.json().catch(() => ({}));
       if (!response.ok || !body.linked) throw new Error(body.error ?? "Could not link CrediSafe accounts.");
       setPassword("");
+      setConsent(false);
       setMessage(`Account linked. ${body.importedVehicleCount} vehicle record(s) reconciled. Existing Android trips and ledgers remain unchanged.`);
       await refresh();
       router.refresh();
@@ -61,7 +63,11 @@ export default function AccountLinkPage() {
             <label><span>Android account email</span><input type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} /></label>
             <label><span>Android account password</span><input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required minLength={8} maxLength={72} /></label>
             <label><span>Display name (only used when creating a new Android account)</span><input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={80} placeholder={snapshot.profile.fullName || "Your name"} /></label>
-            <button className="mvp-button primary" disabled={busy || !email.trim() || password.length < 8}>
+            <label style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+              <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} required />
+              <span>I confirm I control both accounts and authorize CrediSafe to link them and import my website profile and saved vehicle details into the Android account. I understand trips, telemetry, XP and reward ledgers are not copied or re-awarded.</span>
+            </label>
+            <button className="mvp-button primary" disabled={busy || !consent || !email.trim() || password.length < 8}>
               <Link2 size={17} /> {busy ? "Connecting account…" : "Verify and link account"}
             </button>
             <small className="mvp-form-note">If you already have an Android account, use its exact credentials. If you are creating your first Android account, provide a display name. Older guest-only beta accounts may need to be upgraded on the original Android installation before they can be linked.</small>
