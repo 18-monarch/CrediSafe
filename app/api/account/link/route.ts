@@ -120,6 +120,12 @@ export async function POST(request: Request) {
     });
     const linkBody = await linkResponse.json().catch(() => ({}));
     if (!linkResponse.ok || !linkBody.linked) {
+      await fetch(`${apiBaseUrl()}/v1/auth/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId, refreshToken: loginBody.refreshToken }),
+        cache: "no-store",
+      }).catch(() => undefined);
       return NextResponse.json({ error: linkBody?.error?.message ?? "Account linking could not be completed." }, { status: linkResponse.status || 502 });
     }
 
