@@ -1,0 +1,146 @@
+import { createHmac, randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireUser } from "@/lib/server/auth";
+import { clearLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const schema = z.object({
+  email: z.string().trim().email().max(254),
+  password: z.string().min(8).max(72),
+  displayName: z.string().trim().min(2).max(80).optional().or(z.literal("")),
+});
+
+function apiBaseUrl() {
+  return (process.env.CREDISAFE_API_URL ?? "https://credisafeandroid.onrender.com").trim().replace(/\/+$/, "");
+}
+
+function signature(secret: string, subject: string, timestamp: string, nonce: string, body: unknown) {
+  const { createHash } = require("node:crypto") as typeof import("node:crypto");
+  const digest = createHash("sha256").update(JSON.stringify(body)).digest("hex");
+  const canonical = ["POST", "/v1/web/link", subject, timestamp, nonce, digest].join("\n");
+  return createHmac("sha256", secret).update(canonical).digest("hex");
+}
+
+export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
+  }
+
+  const auth = await requireUser();
+  if (auth.error || !auth.supabase || !auth.user) {
+    return NextResponse.json({ error: auth.error ?? "Authentication required." }, { status: auth.status });
+  }
+
+  const parsed = schema.safeParse(await request.json().catch(() => ({})));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Enter valid Android account credentials.", details: parsed.error.flatten() }, { status: 422 });
+  }
+
+  const apiUrl = process.env.CREDISAFE_API_URL?.trim() || "https://credisafeandroid.onrender.com";
+  const secret = process.env.CREDISAFE_WEB_LINK_SECRET ?? "";
+  if (!secret || secret.length < 32) {
+    return NextResponse.json({ error: "Account linking is not enabled on this deployment. Configure the secure website/API bridge first." }, { status: 503 });
+  }
+
+  try {
+    const profileResult = await auth.supabase
+      .from("profiles")
+      .select("full_name,city")
+      .eq("id", auth.user.id)
+      .maybeSingle();
+    if (profileResult.error || !profileResult.data) {
+      return NextResponse.json({ error: "Your website profile could not be loaded for migration." }, { status: 409 });
+    }
+
+    const vehiclesResult = await auth.supabase
+      .from("vehicles")
+      .select("id,registration_number,make_model,vehicle_type,is_primary")
+      .eq("user_id", auth.user.id)
+      .order("is_primary", { ascending: false })
+      .order("created_at", { ascending: true });
+    if (vehiclesResult.error || (vehiclesResult.data?.length ?? 0) > 20) {
+      return NextResponse.json({ error: "Vehicle data could not be reconciled safely. Resolve duplicate or excess vehicle records first." }, { status: 409 });
+    }
+
+    const deviceId = randomUUID();
+    const loginResponse = await fetch(`${apiBaseUrl().replace(/\/+$/, "")}/v1/auth/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceId,
+        email: parsed.data.email,
+        password: parsed.data.password,
+        name: parsed.data.displayName || profileResult.data.full_name || auth.user.email?.split("@")[0] || "CrediSafe Driver",
+      }),
+      cache: "no-store",
+    });
+    const loginBody = await loginResponse.json().catch(() => ({}));
+    if (!loginResponse.ok || !loginBody.accessToken || !loginBody.refreshToken || !loginBody.userId) {
+      const message = loginBody?.error?.message ?? "Android account authentication failed.";
+      return NextResponse.json({ error: message }, { status: loginResponse.status || 502 });
+    }
+
+    const body = {
+      profile: {
+        fullName: profileResult.data.full_name,
+        city: profileResult.data.city,
+      },
+      vehicles: (vehiclesResult.data ?? []).map(vehicle => ({
+        id: vehicle.id,
+        registrationNumber: vehicle.registration_number,
+        makeModel: vehicle.make_model,
+        vehicleType: vehicle.vehicle_type,
+        isPrimary: vehicle.is_primary,
+      })),
+    };
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const nonce = randomUUID();
+    const proof = signature(secret, auth.user.id, timestamp, nonce, body);
+    const linkResponse = await fetch(`${apiBaseUrl().replace(/\/+$/, "")}/v1/web/link`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${loginBody.accessToken}`,
+        "X-CrediSafe-Web-Subject": auth.user.id,
+        "X-CrediSafe-Web-Timestamp": timestamp,
+        "X-CrediSafe-Web-Nonce": nonce,
+        "X-CrediSafe-Web-Signature": proof,
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    const linkBody = await linkResponse.json().catch(() => ({}));
+    if (!linkResponse.ok || !linkBody.linked) {
+      return NextResponse.json({ error: linkBody?.error?.message ?? "Account linking could not be completed." }, { status: linkResponse.status || 502 });
+    }
+
+    const session: LinkedAndroidSession = {
+      supabaseUserId: auth.user.id,
+      androidUserId: String(loginBody.userId),
+      deviceId,
+      accessToken: String(loginBody.accessToken),
+      refreshToken: String(loginBody.refreshToken),
+      accessExpiresAt: Date.now() + Number(loginBody.expiresIn ?? 43_200) * 1000 - 30_000,
+    };
+    await saveLinkedAndroidSession(session);
+
+    return NextResponse.json({
+      linked: true,
+      importedVehicleCount: Number(linkBody.importedVehicleCount ?? 0),
+      message: "Your website and Android CrediSafe accounts are now linked. Verified driving progress is read from Android's authoritative server ledger.",
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    // Do not log credentials, tokens, account email or request payload.
+    console.error("[account/link] bridge unavailable", { name: error instanceof Error ? error.name : typeof error });
+    return NextResponse.json({ error: "The CrediSafe account service is temporarily unavailable. Please retry later." }, { status: 503 });
+  }
+}
+
+export async function DELETE() {
+  await clearLinkedAndroidSession();
+  return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
+}
