@@ -9,7 +9,7 @@ export default function TripPage() {
   if (!ready) return <LoadingState />;
   return (
     <>
-      <PageHeader eyebrow="Trip intelligence" title="Start, record, score and reward one trip." description="Use guided simulation or record a live browser-GPS journey on a phone." />
+      <PageHeader eyebrow="Journey preview" title="Explore a journey. Understand what Android verifies." description="Run a guided simulation or a foreground-only browser GPS route preview. Neither can confirm a real driving score, account XP or rewards." />
       <TripRecorder />
     </>
   );

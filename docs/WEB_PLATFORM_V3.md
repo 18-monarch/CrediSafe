@@ -49,11 +49,12 @@ There are no admin write endpoints, role-editing screens or raw telemetry export
    Never prefix this variable with `NEXT_PUBLIC_`.
 6. Review PRs and CI before merging. Deploy **Render bridge first**, then
    deploy Vercel website. Check `/admin` using a test admin and a non-admin.
-7. In the Supabase SQL Editor, review and apply
-   `supabase/migrations/202610260001_webgps_preview_security.sql` before
-   allowing any browser-GPS participants to collect redeemable benefits.
-   This deliberately disables spendable rewards from the unverified legacy
-   web RPC; Android/Neon has its own server-verified XP ledger.
+7. In the Supabase SQL Editor, review and apply the migrations in order.
+   In particular, apply `supabase/migrations/202612040001_web_preview_alignment.sql`
+   before deploying the matching web release. It aligns numeric level labels
+   and XP preview rules with Android, forces all new web trip awards to zero,
+   and disables web voucher redemption. A GitHub merge does not apply SQL
+   to the deployed Supabase project.
 8. If an integration is not configured, the dashboard shows an explicit
    unavailable status. **No demo metrics are substituted.**
 9. If a secret is exposed, rotate both providers together and verify logs.
@@ -74,15 +75,13 @@ There are no admin write endpoints, role-editing screens or raw telemetry export
 
 ### Data-source separation
 - Android: Render + Neon custom auth, native sensor Rules Engine v2.
-- Website: Supabase Auth and browser-GPS demonstration/scoring.
+- Website: Supabase Auth, product presentation, synthetic simulations and foreground-only browser GPS route previews.
 - Admin: authenticated website proxy to **read-only Android aggregate data**.
-- **Web vs Android accounts are still distinct.** A unified user database,
-  rewards ledger and across-device history are future engineering work.
-- Web's legacy Supabase `record_trip_result` RPC accepts numerical input
-  from authenticated callers. The committed database migration forces
-  browser-GPS awards and all spendable web points to zero, but must be
-  applied manually to Supabase. Until applied, **do not admit reward-seeking
-  web users** or represent historical web rewards as verified achievements.
+- **Web and Android identities remain distinct.** This release aligns the XP formula and level thresholds, not the user database or trip ledger.
+- Browser GPS has no phone sensor or trusted road evidence. It cannot produce an authoritative safety score, XP, streak or reward points.
+- Website simulations can explain the shared `XP_RULESET_V1` formula but do not change web profile totals, streaks, leaderboard or reward currency.
+- Web voucher redemption is disabled. Existing web balances are legacy web data; they must not be advertised as Android-verified XP or redeemable Android points.
+- A unified identity, Android-backed web dashboard, cross-device history and one reward ledger remain a separate integration milestone.
 
 ### Privacy and product limitations
 - Web GPS is only reliable while Safari is foregrounded; installing as a
@@ -98,6 +97,6 @@ There are no admin write endpoints, role-editing screens or raw telemetry export
 - Vercel env configuration by owner, Supabase admin approval/MFA.
 - Real-device Safari/Android QA and end-to-end Neon sync measurements.
 - Operational logging, privacy notice, informed pilot consent, retention policy.
-- Review and harden Supabase XP RPC before live redeemable rewards.
-- Later: role-based audit table, opt-in diagnostic uploads, combined account
-  identity and explicit web/Android source labels on unified analytics.
+- Apply and verify `202612040001_web_preview_alignment.sql` in the deployed Supabase project.
+- Validate Android API, Neon ledger, device recovery and web preview behaviour in CI and on real hardware.
+- Later: secure account linking, one Android-backed read-only dashboard, unified trip history and a single reward ledger.

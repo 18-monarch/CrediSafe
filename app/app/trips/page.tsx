@@ -15,24 +15,27 @@ export default function TripsPage() {
     <>
       <PageHeader
         eyebrow="Journey history"
-        title="Every completed trip, clearly explained."
-        description="Review scores, XP, route quality and safety events instead of receiving a mysterious black-box rating."
+        title="Journey records and previews."
+        description="Website simulations and browser GPS are demonstrations only. They do not represent Android-verified trips or earn confirmed XP and rewards."
         action={<Link href="/app/trip" className="mvp-button primary"><Gauge size={18} /> New trip</Link>}
       />
 
       {snapshot.trips.length === 0 ? (
-        <EmptyState icon={<Route size={28} />} title="No completed trips yet" description="Run the safe-city simulation or record a live GPS journey to create your first result." action={<Link href="/app/trip" className="mvp-button primary">Start first trip</Link>} />
+        <EmptyState icon={<Route size={28} />} title="No completed trips yet" description="Run a presentation simulation or save a foreground-only browser GPS route preview. Confirmed driving results require Android telemetry validation." action={<Link href="/app/trip" className="mvp-button primary">Start first trip</Link>} />
       ) : (
         <div className="mvp-trip-list">
           {snapshot.trips.map((trip) => {
             const analysis = snapshot.videoAnalyses.find((item) => item.tripId === trip.id);
+            const browserGpsPreview = trip.mode === "gps";
             return (
             <article className="mvp-trip-card" key={trip.id}>
-              <ScoreRing score={trip.safetyScore} size={88} />
+              {browserGpsPreview
+                ? <div className="mvp-muted">Unverified<br/>GPS preview</div>
+                : <ScoreRing score={trip.safetyScore} size={88} />}
               <div className="mvp-trip-card-main">
                 <div className="mvp-trip-card-head">
-                  <div><span className={`mvp-mode-badge ${trip.mode}`}>{trip.mode === "gps" ? "Live GPS" : "Simulation"}</span><h3>{trip.distanceKm.toFixed(1)} km safe journey</h3><p>{formatDate(trip.endedAt)}</p></div>
-                  <strong className="mvp-xp-badge">+{trip.xpEarned} XP</strong>
+                  <div><span className={`mvp-mode-badge ${trip.mode}`}>{browserGpsPreview ? "Browser GPS preview" : "Simulation"}</span><h3>{trip.distanceKm.toFixed(1)} km {browserGpsPreview ? "route preview" : "demo scenario"}</h3><p>{formatDate(trip.endedAt)}</p></div>
+                  <strong className="mvp-xp-badge">{browserGpsPreview ? "0 verified XP" : `~${trip.xpEarned} XP estimate`}</strong>
                 </div>
                 <div className="mvp-trip-stats">
                   <span><Route size={16} /> {trip.distanceKm.toFixed(2)} km</span>
@@ -47,7 +50,7 @@ export default function TripsPage() {
                   </div>
                 )}
                 <details className="mvp-xp-details">
-                  <summary>See exactly how +{trip.xpEarned} XP was calculated</summary>
+                  <summary>{browserGpsPreview ? "Why this browser journey earns no verified XP" : "View the illustrative XP ruleset estimate"}</summary>
                   <XpBreakdownCard trip={trip} compact />
                 </details>
                 <div className="mvp-trip-evidence-row">

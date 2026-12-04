@@ -12,51 +12,55 @@ import type {
 const EARTH_RADIUS_KM = 6371;
 // Browser GPS has no verified road limit; never invent a universal legal limit.
 
-export const XP_ENGINE_VERSION = "2.0";
-export const XP_PER_TRIP_CAP = 220;
+export const XP_ENGINE_VERSION = "XP_RULESET_V1";
+export const XP_PER_TRIP_CAP = 38;
 export const MIN_XP_DISTANCE_KM = 0.5;
 export const MIN_XP_DURATION_SECONDS = 120;
 export const MIN_XP_GPS_QUALITY = 0.35;
-
-const LEVEL_FLOORS: Record<DriverLevel, number> = {
-  Bronze: 0,
-  Silver: 500,
-  Gold: 1000,
-  Platinum: 2000,
-  Elite: 3500,
-  Legend: 5500,
-};
-
-const LEVEL_TARGETS: Record<DriverLevel, number> = {
-  Bronze: 500,
-  Silver: 1000,
-  Gold: 2000,
-  Platinum: 3500,
-  Elite: 5500,
-  Legend: 7500,
-};
+export const XP_RULESET = {
+  completionBaseXp: 8,
+  maxSafetyBonusXp: 22,
+  minSafetyScoreForBonus: 50,
+  safetyScoreRange: 45,
+  exposureBenchmarkMinutes: 20,
+  minExposureFactor: 0.75,
+  maxExposureFactor: 1.25,
+  minQualityFactor: 0.70,
+  maxQualityFactor: 1.00,
+  minConfirmedTripXp: 5,
+  maxConfirmedTripXp: 38,
+} as const;
 
 export function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+export function totalXpRequiredForLevel(level: number): number {
+  if (level <= 1) return 0;
+  return Math.round(100 * Math.pow(level - 1, 1.5));
+}
+
+function numericLevel(level: DriverLevel): number {
+  const parsed = Number(level.replace(/^Level\s+/i, ""));
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
+}
+
 export function levelFromXp(totalXp: number): DriverLevel {
-  if (totalXp >= 5500) return "Legend";
-  if (totalXp >= 3500) return "Elite";
-  if (totalXp >= 2000) return "Platinum";
-  if (totalXp >= 1000) return "Gold";
-  if (totalXp >= 500) return "Silver";
-  return "Bronze";
+  const safeTotal = Math.max(0, Math.trunc(Number.isFinite(totalXp) ? totalXp : 0));
+  let level = 1;
+  while (totalXpRequiredForLevel(level + 1) <= safeTotal && level < 1000) level++;
+  return `Level ${level}`;
 }
 
 export function nextLevelTarget(level: DriverLevel) {
-  return LEVEL_TARGETS[level];
+  return totalXpRequiredForLevel(numericLevel(level) + 1);
 }
 
 export function levelProgress(totalXp: number) {
   const level = levelFromXp(totalXp);
-  const floor = LEVEL_FLOORS[level];
-  const target = LEVEL_TARGETS[level];
+  const levelNumber = numericLevel(level);
+  const floor = totalXpRequiredForLevel(levelNumber);
+  const target = totalXpRequiredForLevel(levelNumber + 1);
   const span = Math.max(1, target - floor);
   const progress = clamp(Math.round(((totalXp - floor) / span) * 100), 0, 100);
   return {
@@ -116,15 +120,6 @@ function segmentSpeedKmh(previous: GpsPoint, current: GpsPoint) {
   return haversineKm(previous, current) / hours;
 }
 
-function safetyXp(score: number) {
-  if (score >= 95) return 110;
-  if (score >= 90) return 90;
-  if (score >= 80) return 60;
-  if (score >= 70) return 40;
-  if (score >= 50) return 20;
-  return 5;
-}
-
 export function calculateXpBreakdown(input: {
   mode: TripMode;
   safetyScore: number;
@@ -136,124 +131,83 @@ export function calculateXpBreakdown(input: {
   streakDays?: number;
   firstTripOfDay?: boolean;
 }): { xpEarned: number; rewardPointsEarned: number; xpBreakdown: XpBreakdown } {
-  const streakDays = Math.max(1, input.streakDays ?? 1);
-  const firstTripOfDay = input.firstTripOfDay ?? true;
-  const rewardEligible = input.mode === "gps";
+  // Web simulations use the Android ruleset as an educational preview only.
+  // Neither browser GPS nor a simulation can mint confirmed XP or points.
+  void input.streakDays;
+  void input.firstTripOfDay;
 
-  const eligibilityProblems: string[] = [];
-  if (input.mode === "gps" && input.distanceKm < MIN_XP_DISTANCE_KM) eligibilityProblems.push(`Trip must cover at least ${MIN_XP_DISTANCE_KM} km.`);
-  if (input.mode === "gps" && input.durationSeconds < MIN_XP_DURATION_SECONDS) eligibilityProblems.push(`Trip must last at least ${Math.round(MIN_XP_DURATION_SECONDS / 60)} minutes.`);
-  if (input.mode === "gps" && input.gpsQuality < MIN_XP_GPS_QUALITY) eligibilityProblems.push("GPS confidence is too low for a reliable XP award.");
-
-  if (eligibilityProblems.length > 0) {
-    const item: XpBreakdownItem = {
-      code: "eligibility",
-      label: "Trip eligibility",
+  const safetyNormalized = clamp(
+    (input.safetyScore - XP_RULESET.minSafetyScoreForBonus) / XP_RULESET.safetyScoreRange,
+    0,
+    1,
+  );
+  const safetyBonus = XP_RULESET.maxSafetyBonusXp * safetyNormalized;
+  const activeMinutes = Math.max(0, input.durationSeconds / 60);
+  const exposureFactor = clamp(
+    Math.sqrt(activeMinutes / XP_RULESET.exposureBenchmarkMinutes),
+    XP_RULESET.minExposureFactor,
+    XP_RULESET.maxExposureFactor,
+  );
+  const qualityFactor = clamp(
+    input.gpsQuality,
+    XP_RULESET.minQualityFactor,
+    XP_RULESET.maxQualityFactor,
+  );
+  const rawXp = Math.round(
+    (XP_RULESET.completionBaseXp + safetyBonus) * exposureFactor * qualityFactor,
+  );
+  const estimatedXp = clamp(
+    rawXp,
+    XP_RULESET.minConfirmedTripXp,
+    XP_RULESET.maxConfirmedTripXp,
+  );
+  const items: XpBreakdownItem[] = [
+    {
+      code: "completion",
+      label: "Eligible journey completion",
+      points: XP_RULESET.completionBaseXp,
+      detail: "Android XP_RULESET_V1 completion base.",
+    },
+    {
+      code: "safety",
+      label: `Estimated safety bonus (${input.safetyScore}/100)`,
+      points: Math.round(safetyBonus),
+      detail: "Preview only; browser GPS cannot verify phone motion evidence.",
+    },
+    {
+      code: "exposure_factor",
+      label: "Journey duration factor",
       points: 0,
-      detail: eligibilityProblems.join(" "),
-    };
-    return {
-      xpEarned: 0,
-      rewardPointsEarned: 0,
-      xpBreakdown: {
-        version: XP_ENGINE_VERSION,
-        eligible: false,
-        rewardEligible: false,
-        subtotal: 0,
-        cap: XP_PER_TRIP_CAP,
-        total: 0,
-        items: [item],
-        note: "The trip is saved for review, but no XP or reward points are issued.",
-      },
-    };
-  }
-
-  const items: XpBreakdownItem[] = [];
-  items.push({
-    code: "completion",
-    label: "Valid trip completion",
-    points: 25,
-    detail: "Awarded for completing an eligible journey.",
-  });
-
-  const scorePoints = safetyXp(input.safetyScore);
-  items.push({
-    code: "safety",
-    label: `Safety score ${input.safetyScore}/100`,
-    points: scorePoints,
-    detail: "The safety score is the largest part of the XP award.",
-  });
-
-  const distancePoints = Math.min(50, Math.floor(Math.max(0, input.distanceKm) * 2));
-  if (distancePoints > 0) {
-    items.push({
-      code: "distance",
-      label: "Validated distance",
-      points: distancePoints,
-      detail: `2 XP per kilometre, capped at 50 XP per trip.`,
-    });
-  }
-
-  const hasOverspeed = input.overspeedEvents + input.majorOverspeedEvents > 0;
-  if (!hasOverspeed && input.safetyScore >= 90) {
-    items.push({
-      code: "clean_trip",
-      label: "Clean-trip bonus",
-      points: 25,
-      detail: "No overspeed event was recorded and the score stayed above 90.",
-    });
-  }
-
-  if (input.mode === "gps") {
-    const qualityPoints = input.gpsQuality >= 0.9 ? 15 : input.gpsQuality >= 0.75 ? 8 : 0;
-    if (qualityPoints > 0) {
-      items.push({
-        code: "gps_quality",
-        label: "Trusted GPS data",
-        points: qualityPoints,
-        detail: `GPS confidence was ${Math.round(input.gpsQuality * 100)}%.`,
-      });
-    }
-  }
-
-  if (firstTripOfDay && streakDays >= 2) {
-    const streakPoints = Math.min(25, (streakDays - 1) * 5);
-    items.push({
-      code: "streak",
-      label: `${streakDays}-day safe-driving streak`,
-      points: streakPoints,
-      detail: "The streak bonus is awarded only once per day and is capped at 25 XP.",
-    });
-  }
-
-  const subtotal = items.reduce((sum, item) => sum + item.points, 0);
-  const total = Math.min(XP_PER_TRIP_CAP, subtotal);
-  if (subtotal > XP_PER_TRIP_CAP) {
-    items.push({
-      code: "cap",
-      label: "Per-trip XP cap",
-      points: XP_PER_TRIP_CAP - subtotal,
-      detail: `CrediSafe limits one trip to ${XP_PER_TRIP_CAP} XP to reduce gaming and unfair farming.`,
-    });
-  }
-
-  const rewardPointsEarned = rewardEligible ? Math.floor(total / 2) : 0;
-  const note = input.mode === "simulation"
-    ? "Simulation XP demonstrates progression. Simulation trips do not create spendable reward points."
-    : `Reward points are separate from XP: this trip converts 50% of awarded XP into ${rewardPointsEarned} spendable points.`;
+      detail: `${exposureFactor.toFixed(2)}× exposure factor for ${activeMinutes.toFixed(1)} minutes.`,
+    },
+    {
+      code: "quality_factor",
+      label: "GPS quality factor",
+      points: 0,
+      detail: `${qualityFactor.toFixed(2)}× quality factor; Android independently validates GPS and sensor evidence.`,
+    },
+    {
+      code: "confirmed_total",
+      label: "Estimated XP (not credited)",
+      points: estimatedXp,
+      detail: "Illustrative XP only. Confirmed progression comes from validated Android trips.",
+    },
+  ];
 
   return {
-    xpEarned: total,
-    rewardPointsEarned,
+    xpEarned: estimatedXp,
+    rewardPointsEarned: 0,
     xpBreakdown: {
       version: XP_ENGINE_VERSION,
       eligible: true,
-      rewardEligible,
-      subtotal,
-      cap: XP_PER_TRIP_CAP,
-      total,
+      rewardEligible: false,
+      subtotal: rawXp,
+      cap: XP_RULESET.maxConfirmedTripXp,
+      total: estimatedXp,
       items,
-      note,
+      note: input.mode === "simulation"
+        ? "Simulation preview uses Android XP_RULESET_V1 for illustration. It does not change your account XP, streak, leaderboard or spendable rewards."
+        : "Browser GPS is an unverified route preview. No safety score, XP, streak or reward points are confirmed; complete a validated journey in the Android app.",
     },
   };
 }
@@ -315,7 +269,7 @@ export function calculateGpsTrip(input: TripResultInput): Omit<Trip, "id"> {
 
   // The numeric field is kept for legacy schema compatibility only.
   // It is NOT a confirmed driver-behaviour score in browser GPS mode.
-  const safetyScore = 100;
+  const safetyScore = 0;
 
   const averageSpeedKmh = weightedSeconds > 0 ? weightedSpeed / weightedSeconds : durationSeconds > 0 ? distanceKm / (durationSeconds / 3600) : 0;
   const roundedDistance = round(distanceKm, 2);
@@ -325,7 +279,7 @@ export function calculateGpsTrip(input: TripResultInput): Omit<Trip, "id"> {
     xpEarned: 0,
     rewardPointsEarned: 0,
     xpBreakdown: {
-      version: "WEB_GPS_PREVIEW_V3",
+      version: "WEB_GPS_PREVIEW_V4",
       eligible: false,
       rewardEligible: false,
       subtotal: 0,

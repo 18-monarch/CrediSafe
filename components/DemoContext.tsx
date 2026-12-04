@@ -26,17 +26,17 @@ type DemoContextValue = DemoState & {
   reset: () => void;
 };
 
-const STORAGE_KEY = "credisafe-cinematic-demo-v2";
+const STORAGE_KEY = "credisafe-cinematic-demo-v3";
 
 const initial: DemoState = {
-  totalXp: 1980,
-  rewardPoints: 1280,
-  rewardProgress: 64,
-  rank: 12,
-  score: 94,
+  totalXp: 0,
+  rewardPoints: 0,
+  rewardProgress: 0,
+  rank: 0,
+  score: 0,
   lastTripXp: 0,
-  trips: 24,
-  streak: 18,
+  trips: 0,
+  streak: 0,
 };
 
 const DemoContext = createContext<DemoContextValue | null>(null);
@@ -77,19 +77,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       ...state,
       hydrated,
       runTrip: () =>
-        setState((current) => {
-          const rewardPoints = current.rewardPoints + 93;
-          return {
-            totalXp: current.totalXp + 186,
-            rewardPoints,
-            rewardProgress: Math.min(100, Math.round((rewardPoints / 2000) * 100)),
-            rank: Math.max(1, current.rank - 2),
-            score: 97,
-            lastTripXp: 186,
-            trips: current.trips + 1,
-            streak: current.streak + 1,
-          };
-        }),
+        setState((current) => ({
+          // A cinematic demo can show a synthetic score and an XP estimate,
+          // but it never advances verified account progression or rewards.
+          ...current,
+          score: 97,
+          lastTripXp: 25,
+          trips: current.trips + 1,
+        })),
       reset: () => setState(initial),
     }),
     [hydrated, state],

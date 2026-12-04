@@ -13,33 +13,34 @@ export default function DashboardPage() {
   if (!ready) return <LoadingState />;
 
   const latest = snapshot.trips[0];
-  const webGpsPreview = latest?.xpBreakdown?.version === "WEB_GPS_PREVIEW_V3";
+  const webGpsPreview = latest?.mode === "gps";
+  const simulationPreview = latest?.mode === "simulation";
   const latestAnalysis = snapshot.videoAnalyses[0];
   const levelState = levelProgress(snapshot.profile.totalXp);
-  const rank = snapshot.leaderboard.find((entry) => entry.isCurrentUser)?.rank ?? snapshot.leaderboard.length;
+  const rank = snapshot.leaderboard.find((entry) => entry.isCurrentUser)?.rank ?? null;
 
   return (
     <>
       <PageHeader
         eyebrow="Driver dashboard"
         title={`Welcome back, ${snapshot.profile.fullName.split(" ")[0]}.`}
-        description="Your safe-driving progress, rewards and latest journey—all in one clear view."
-        action={<Link className="mvp-button primary" href="/app/trip"><Gauge size={18} /> Start a trip</Link>}
+        description="Review website demonstrations and route previews. Verified driving XP and rewards are issued by the Android server ledger; the web account is not yet linked to that account."
+        action={<Link className="mvp-button primary" href="/app/trip"><Gauge size={18} /> Open route preview</Link>}
       />
 
       <section className="mvp-metrics-grid">
-        <MetricCard label="Safety score" value={webGpsPreview ? "Unverified" : latest ? `${latest.safetyScore}/100` : "—"} detail={webGpsPreview ? "Browser GPS cannot verify driving safety" : latest ? "Latest completed trip" : "Complete your first trip"} icon={<ShieldCheck size={22} />} tone="green" />
-        <MetricCard label="Lifetime XP" value={snapshot.profile.totalXp.toLocaleString("en-IN")} detail={`${snapshot.profile.level} driver`} icon={<Zap size={22} />} tone="blue" />
-        <MetricCard label="Reward points" value={snapshot.profile.rewardPoints.toLocaleString("en-IN")} detail="Available to redeem" icon={<Award size={22} />} tone="gold" />
-        <MetricCard label="City rank" value={`#${rank}`} detail={`${snapshot.profile.currentStreak}-trip safe streak`} icon={<Trophy size={22} />} />
+        <MetricCard label="Safety score" value={webGpsPreview ? "Unverified" : simulationPreview ? "Demo only" : "—"} detail={webGpsPreview ? "Browser GPS cannot verify phone-sensor or road evidence" : simulationPreview ? "Synthetic scenario, not a real driver assessment" : "No verified Android score is connected"} icon={<ShieldCheck size={22} />} tone="green" />
+        <MetricCard label="Web account XP" value={snapshot.profile.totalXp.toLocaleString("en-IN")} detail="Legacy web balance · not Android-verified XP" icon={<Zap size={22} />} tone="blue" />
+        <MetricCard label="Web reward balance" value={snapshot.profile.rewardPoints.toLocaleString("en-IN")} detail="Legacy web balance · redemption paused" icon={<Award size={22} />} tone="gold" />
+        <MetricCard label="Android city rank" value={rank ? `#${rank}` : "Not connected"} detail="Verified Android leaderboard feed is not linked to this web account" icon={<Trophy size={22} />} />
       </section>
 
       <section className="mvp-dashboard-grid">
         <article className="mvp-panel mvp-hero-panel">
           <div className="mvp-panel-copy">
             <span className="mvp-panel-kicker"><Sparkles size={16} /> Complete product loop</span>
-            <h2>One safe journey creates visible progress.</h2>
-            <p>Record a real GPS trip, then attach road footage. CrediSafe calculates the journey score and the Python layer verifies visible registration-plate evidence for the same vehicle.</p>
+            <h2>Understand the journey before earning rewards.</h2>
+            <p>Explore deterministic demonstrations, inspect browser GPS route previews and review vehicle video evidence. Confirmed driving scores, XP and rewards require a server-validated journey recorded by the Android app.</p>
             <div className="mvp-button-row">
               <Link className="mvp-button primary" href="/app/trip">Start journey</Link>
               <Link className="mvp-button secondary" href="/app/trips">View history</Link>
@@ -47,14 +48,15 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="mvp-score-hero">
-            {webGpsPreview ? <div className="mvp-muted">GPS preview only<br/>No verified safety score</div> : <ScoreRing score={latest?.safetyScore ?? 97} size={148} />}
-            <strong>{webGpsPreview ? "Not eligible for XP" : latest ? `+${latest.xpEarned} XP` : "Ready to drive"}</strong>
-            <span>{latest ? "Awarded on latest trip" : "Run your first trip"}</span>
+            {webGpsPreview ? <div className="mvp-muted">Browser route preview<br/>No verified safety score</div> : simulationPreview ? <ScoreRing score={latest?.safetyScore ?? 0} size={148} /> : <div className="mvp-muted">No Android-verified result<br/>available to this web account</div>}
+            <strong>{webGpsPreview ? "0 verified XP" : simulationPreview ? `Estimate ${latest?.xpEarned ?? 0} XP · not credited` : "Ready to preview"}</strong>
+            <span>{latest ? simulationPreview ? "Synthetic demo result" : "Unverified browser GPS result" : "Run a demonstration"}</span>
           </div>
         </article>
 
         <article className="mvp-panel mvp-level-panel">
-          <div className="mvp-panel-title"><div><span>Level progress</span><h3>{snapshot.profile.level} Driver</h3></div><Zap size={22} /></div>
+          <div className="mvp-panel-title"><div><span>Web account progression</span><h3>{snapshot.profile.level}</h3></div><Zap size={22} /></div>
+          <p className="mvp-muted">This web profile is separate from your Android verified XP and streak history. New website previews do not advance this balance.</p>
           <div className="mvp-progress-meta"><span>{snapshot.profile.totalXp.toLocaleString("en-IN")} XP</span><span>{levelState.target.toLocaleString("en-IN")} XP target</span></div>
           <div className="mvp-progress"><i style={{ width: `${levelState.progress}%` }} /></div>
           <p>{levelState.remaining.toLocaleString("en-IN")} XP until the next level.</p>

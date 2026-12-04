@@ -6,14 +6,14 @@ import { CheckIcon, PlayIcon, ResetIcon } from "./Icons";
 import { useDemo } from "./DemoContext";
 
 const steps = [
-  ["Vehicle verified", "Demo vehicle profile loaded"],
-  ["Trip started", "Simulation mode activated"],
-  ["Journey recorded", "8.4 km route completed"],
-  ["Safety analysed", "Speed and safety events scored"],
-  ["XP awarded", "Safe-trip and streak bonuses"],
-  ["Reward advanced", "Fuel voucher progress updated"],
-  ["Rank improved", "City leaderboard recalculated"],
-  ["Safe trip complete", "Progress saved locally"],
+  ["Demo vehicle ready", "Synthetic vehicle scenario loaded"],
+  ["Scenario started", "Presentation-only simulation activated"],
+  ["Route generated", "Illustrative 8.4 km journey"],
+  ["Demo score shown", "Synthetic scenario score · 97/100"],
+  ["XP estimate shown", "About 25 XP · not credited"],
+  ["Rewards unchanged", "0 verified reward points"],
+  ["Rank unchanged", "Website is not linked to verified rankings"],
+  ["Preview complete", "No account progress or rewards changed"],
 ];
 
 export function DemoRunner() {
@@ -63,8 +63,8 @@ export function DemoRunner() {
 
   const liveDistance = active >= 2 ? 8.4 : 0;
   const liveScore = active >= 3 ? 97 : demo.score;
-  const liveXp = active >= 4 ? 175 : demo.lastTripXp;
-  const liveRank = active >= 6 ? Math.max(1, demo.rank - (running ? 2 : 0)) : demo.rank;
+  const liveXp = active >= 4 ? 25 : demo.lastTripXp;
+  const liveRank = "Not linked";
   const sequenceProgress = active < 0 ? 0 : ((active + 1) / steps.length) * 100;
 
   return (
@@ -78,10 +78,10 @@ export function DemoRunner() {
 
       <div className="demo-stats">
         {[
-          ["Safety score", liveScore],
-          ["XP earned", `+${liveXp}`],
-          ["Distance", `${liveDistance.toFixed(1)} km`],
-          ["City rank", `#${liveRank}`],
+          ["Demo score", active >= 3 ? `${liveScore}/100` : "—"],
+          ["XP estimate", active >= 4 ? `~${liveXp}` : "—"],
+          ["Distance preview", `${liveDistance.toFixed(1)} km`],
+          ["Verified rewards", "0"],
         ].map(([label, value], index) => (
           <motion.article
             key={label}
@@ -112,10 +112,10 @@ export function DemoRunner() {
       </div>
 
       <button className="demo-run" onClick={run} disabled={running} type="button">
-        <PlayIcon /> {running ? `Running step ${Math.max(1, active + 1)} of ${steps.length}…` : active === steps.length - 1 ? "Replay full safe-trip demo" : "Run full safe-trip demo"}
+        <PlayIcon /> {running ? `Running step ${Math.max(1, active + 1)} of ${steps.length}…` : active === steps.length - 1 ? "Replay presentation demo" : "Run presentation demo"}
       </button>
 
-      <div className="reward-readout"><span>Reward progress</span><b>{demo.rewardProgress}%</b></div>
+      <div className="reward-readout"><span>Verified reward points · not credited</span><b>0</b></div>
       <div className="progress-track"><motion.div className="progress-fill" animate={{ width: `${demo.rewardProgress}%` }} /></div>
     </div>
   );
