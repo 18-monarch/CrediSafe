@@ -53,7 +53,6 @@ export default function AccountLinkPage() {
           <>
             <div className="mvp-panel-title"><div><span>Connected</span><h3>Unified account is active</h3></div><ShieldCheck size={24} /></div>
             <p>Your website dashboard now reads verified journeys, XP, reward points, profile and vehicle records from the Android API.</p>
-            <p className="mvp-muted">Android account: {snapshot.profile.id}</p>
           </>
         ) : (
           <>
