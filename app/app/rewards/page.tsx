@@ -39,11 +39,11 @@ export default function RewardsPage() {
       </section>
 
       <section className="mvp-panel mvp-claims-panel">
-        <div className="mvp-section-heading"><div><span>Claim history</span><h2>Reward vouchers</h2></div></div>
+        <div className="mvp-section-heading"><div><span>Legacy web history</span><h2>Demo claims · not redeemable</h2></div></div>
         {snapshot.claims.length === 0 ? <p className="mvp-muted">No rewards claimed yet.</p> : (
           <div className="mvp-claim-list">
             {snapshot.claims.map((claim) => (
-              <div key={claim.id}><CheckCircle2 size={19} /><div><strong>{claim.rewardTitle}</strong><span>{formatDate(claim.createdAt)} · {claim.pointsSpent.toLocaleString("en-IN")} points</span></div><code>{claim.voucherCode}</code></div>
+              <div key={claim.id}><CheckCircle2 size={19} /><div><strong>{claim.rewardTitle}</strong><span>{formatDate(claim.createdAt)} · {claim.pointsSpent.toLocaleString("en-IN")} legacy web points</span></div><code>Sample · {claim.voucherCode}</code></div>
             ))}
           </div>
         )}
