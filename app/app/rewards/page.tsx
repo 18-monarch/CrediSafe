@@ -1,26 +1,25 @@
 "use client";
 
-import { Award, CheckCircle2, Fuel, LockKeyhole, TicketCheck, Zap } from "lucide-react";
+import { Award, Fuel, LockKeyhole, TicketCheck, Zap } from "lucide-react";
 import { formatDate } from "@/components/mvp/Formatters";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { LoadingState, PageHeader } from "@/components/mvp/UI";
 
 export default function RewardsPage() {
-  const { snapshot, ready, busy, claimReward } = useMvp();
+  const { snapshot, ready } = useMvp();
   if (!ready) return <LoadingState />;
 
   return (
     <>
-      <PageHeader eyebrow="Rewards" title="Safe driving becomes useful value." description="XP tracks lifetime progress. Real GPS trips separately convert 50% of awarded XP into spendable reward points." />
+      <PageHeader eyebrow="Rewards" title="Rewards, with verification first." description="This web catalogue is a presentation preview. Redemption is paused until the website is connected to the Android server-authoritative reward ledger." />
 
       <section className="mvp-reward-balance">
-        <div><span>Available reward points</span><strong>{snapshot.profile.rewardPoints.toLocaleString("en-IN")}</strong><small>Earned from eligible real GPS trips—not simulations</small></div>
+        <div><span>Legacy web points (not redeemable)</span><strong>{snapshot.profile.rewardPoints.toLocaleString("en-IN")}</strong><small>Web and Android reward accounts are not yet unified. This balance is not proof of Android-verified rewards.</small></div>
         <Award size={46} />
       </section>
 
       <section className="mvp-reward-grid">
         {snapshot.rewards.map((reward) => {
-          const available = snapshot.profile.rewardPoints >= reward.pointsCost;
           const progress = Math.min(100, Math.round((snapshot.profile.rewardPoints / reward.pointsCost) * 100));
           return (
             <article className="mvp-reward-card" key={reward.id}>
@@ -30,9 +29,9 @@ export default function RewardsPage() {
               <p>{reward.description}</p>
               <div className="mvp-reward-cost"><strong>{reward.pointsCost.toLocaleString("en-IN")}</strong><span>points</span></div>
               <div className="mvp-progress"><i style={{ width: `${progress}%` }} /></div>
-              <small>{available ? "Ready to claim" : `${(reward.pointsCost - snapshot.profile.rewardPoints).toLocaleString("en-IN")} more points required`}</small>
-              <button className={`mvp-button ${available ? "primary" : "secondary"}`} disabled={!available || busy} onClick={() => claimReward(reward.id).catch(() => undefined)}>
-                {available ? <><CheckCircle2 size={17} /> Claim simulated reward</> : <><LockKeyhole size={17} /> Locked</>}
+              <small>Catalogue preview only · redemption is not connected to verified Android points</small>
+              <button className="mvp-button secondary" disabled>
+                <LockKeyhole size={17} /> Redemption unavailable
               </button>
             </article>
           );
