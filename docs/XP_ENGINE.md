@@ -1,6 +1,6 @@
 # CrediSafe XP and Reward Contract
 
-**Android ruleset:** `XP_RULESET_V1`  
+**Android award ruleset:** `XP_RULESET_V1`  
 **Android safety evidence layer:** `SAFETY_RULESET_V2_PILOT`
 
 CrediSafe separates **lifetime XP** from **spendable reward points**. The Android API is the only authority that confirms either value. Android may show a provisional local estimate while a journey is processing; the server independently checks persisted telemetry before recording a confirmed result.
@@ -25,9 +25,17 @@ The calculation is:
 
 The result is clamped to **5–38 XP** for an eligible trip. A phone-side estimate is not proof of a real drive and is not a confirmed account award.
 
+## Phone/server rule parity
+
+The Kotlin phone-side preview in `app/src/main/java/com/credisafe/mobile/domain/XpEngine.kt` and the authoritative TypeScript award service in `backend/src/services/xpEngineService.ts` independently implement `XP_RULESET_V1`. Their award parameters and level formula are aligned, but they are separate source files—not a shared library.
+
+The phone calculator is provisional. The backend reconstructs evidence from persisted telemetry, recalculates the safety score, validates eligibility and applies account caps before issuing an award. Keep parity tests around the shared rule vectors whenever either implementation changes.
+
+The website does not implement or call this award calculator.
+
 ## Eligibility and server evidence
 
-The basic eligibility thresholds are:
+The basic phone-side eligibility thresholds are:
 
 - Distance at least **500 metres**.
 - Duration at least **120 seconds**.
@@ -80,15 +88,14 @@ Examples:
 
 - Confirmed Android journeys earn `floor(confirmed XP / 2)` reward points.
 - Only the Android server ledger can mint confirmed reward points.
-- Browser GPS route captures do not issue rewards and are not persisted to account history by this web build.
 - Website accounts are not connected to the Android/Neon reward ledger.
-- The website does not calculate XP, show an unlinked balance, create voucher examples or issue claim codes.
+- The website does not calculate XP, display an unlinked balance, create voucher examples or issue claim codes.
 
 ## Website behaviour
 
-The website can measure actual browser GPS route metrics in the current page session and load previously stored video-analysis records. Browser GPS does not capture the Android motion evidence or road context needed to verify a driving result. It therefore does not calculate a safety score or update XP, levels, streaks, leaderboard ranking or rewards.
+The website can measure actual browser GPS route metrics in the current page session while the page stays visible. New browser captures are not persisted as trips. Browser GPS does not include the Android motion evidence or road context required to verify a drive; it therefore does not calculate a safety score or update XP, levels, streaks, leaderboard ranking or rewards.
 
-The website does not run an XP preview formula and does not generate simulated trips.
+The website does not run an XP preview formula and does not generate simulated trips. Previously stored legacy records, where present, must not be represented as Android-verified results.
 
 ## Data and idempotency rules
 
@@ -96,9 +103,9 @@ The website does not run an XP preview formula and does not generate simulated t
 - Each confirmed trip must have one immutable XP ledger award and one reward-ledger entry.
 - User totals and ledger records update in the same database transaction.
 - Duplicate finalization must not double-award XP or points.
-- Interrupted Android recordings remain visible as interrupted/review records and earn nothing.
+- Interrupted Android recordings remain classified as interrupted and earn nothing.
 - Ruleset versions are stored with confirmed trips so historical results remain explainable.
 
 ## Product limitations
 
-These rules do not make CrediSafe a certified insurance risk score or prove that a compromised device cannot fabricate telemetry. The model remains a versioned pilot. Thresholds, event precision/recall and device compatibility require independently labelled real-world validation.
+These rules do not make CrediSafe a certified insurance risk score or prove that a compromised phone cannot fabricate telemetry. The model remains a versioned pilot. Thresholds, event precision/recall and device compatibility require independently labelled real-world validation.

@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  Camera,
   Check,
   Database,
   Fuel,
@@ -11,7 +10,6 @@ import {
   MapPin,
   Route,
   ShieldCheck,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import { Reveal } from "./Reveal";
@@ -28,9 +26,9 @@ const workingNow = [
     body: "The backend evaluates uploaded journey evidence before confirming driving progress.",
   },
   {
-    icon: <Camera size={20} />,
-    title: "Reviewable video evidence",
-    body: "Plate reads and visible road observations are confidence-led and remain reviewable.",
+    icon: <MapPin size={20} />,
+    title: "Browser GPS route preview",
+    body: "The website measures a route only while the page is active; its summary stays in the current session and is not verified or saved.",
   },
   {
     icon: <LockKeyhole size={20} />,
@@ -65,7 +63,7 @@ export function MobileExperience() {
           <Reveal delay={0.16} className="mobile-proof-strip">
             <div><strong>Android</strong><span>Native telematics</span></div>
             <div><strong>Server</strong><span>Evidence validation</span></div>
-            <div><strong>Video</strong><span>Reviewable records</span></div>
+            <div><strong>Website</strong><span>Account companion</span></div>
           </Reveal>
         </div>
       </section>
@@ -125,7 +123,7 @@ export function MobileExperience() {
         <Reveal>
           <div className="mobile-section-kicker"><Database size={16} /> Product capabilities</div>
           <h2>Built around real records.</h2>
-          <p>The website manages account details and reviewable video evidence. Android remains the source of truth for verified journeys and progress.</p>
+          <p>The website manages a separate Supabase profile and vehicle account. Its optional browser GPS route summary is session-only; Android remains the source of truth for verified journeys and progress.</p>
         </Reveal>
         <div className="mobile-working-grid">
           {workingNow.map((item, index) => (
@@ -136,7 +134,7 @@ export function MobileExperience() {
         </div>
         <Reveal delay={0.2} className="mobile-trust-note">
           <ShieldCheck size={20} />
-          <div><strong>Credibility before automation</strong><p>Video observations do not silently change a driving score or reward. Low-confidence evidence remains reviewable.</p></div>
+          <div><strong>Credibility before automation</strong><p>Browser GPS measurements do not change driving scores or rewards. Confirmed driving progress requires the Android app’s persisted GPS and motion evidence to pass server validation.</p></div>
         </Reveal>
       </section>
 

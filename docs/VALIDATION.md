@@ -1,39 +1,52 @@
-# Validation
+# Validation and Release Gates
 
-Validated on 25 June 2026.
+This document describes the checks required for the current split-platform CrediSafe build. It is a release checklist, not a claim that production services or physical-device behaviour have been verified by a documentation edit.
 
-## Web application
+## Website checks
 
-- `npm ci` — passed
-- `npm run typecheck` — passed
-- `npm test` — 6/6 passed
-- `npm run build` — passed
-- 18 application pages generated successfully
-- XP Engine 2.0 eligibility, reward conversion, streak and level-progress tests — passed
+Run from the website repository root:
 
-## Python vision service
+```powershell
+npm ci
+npm test
+npm run typecheck
+npm run build
+```
 
-- Python compilation — passed
-- Plate unit tests — 2/2 passed
-- Synthetic Indian plate matching — passed
-- Tesseract OCR health check — passed
-- Included YOLO model loading — passed
-- Car detection on a real video frame — passed
-- Evidence-frame generation — passed
+Verify:
 
-## Honest limitations
+- Supabase Auth registration, confirmation, login, logout and recovery.
+- Profile and vehicle records are scoped to the authenticated account.
+- Missing Supabase configuration fails closed with a clear unavailable state.
+- Browser GPS requires permission and a visible/foreground page.
+- Browser GPS preview is session-only and does not persist a trip, score, XP or reward.
+- No simulation content, fake reward entries, PWA manifest, install prompt or active CrediSafe service-worker cache remains.
+- Homepage desktop and mobile copy accurately describes the product scope.
 
-- A dedicated helmet model is not bundled
-- Traffic-light colour observation is not signal-violation detection
-- Lane and wrong-side analysis require camera calibration
-- Real partner rewards and official vehicle data require external integrations
+## Android and backend checks
 
+Run the Android app and backend checks using the scripts and toolchain documented in the Android repository. The backend must pass its TypeScript/unit checks; the Android app must pass its unit tests and debug build.
 
-## Responsive experience validation
+Verify on a physical device:
 
-- Mobile and tablet composition uses an independent normal document flow
-- Desktop cinematic composition remains isolated above 900px
-- Portrait video asset: 720 × 1280, 10 seconds, 1.4 MB
-- TypeScript check: passed
-- Application tests: 6/6 passed
-- Next.js production build: passed
+- native GPS and motion capture;
+- interrupted journey handling and local persistence;
+- offline queueing and retry;
+- authenticated trip/event/telemetry upload;
+- server telemetry reconstruction and evidence corroboration;
+- server-authoritative eligibility and XP calculation;
+- transactional XP/reward ledger idempotency;
+- ownership isolation between Android accounts;
+- safe behaviour when road context or speed-limit evidence is unknown.
+
+## Cross-platform checks
+
+- Website Supabase IDs and Android/Neon IDs remain separate.
+- Do not treat matching email addresses as proof of account linking.
+- Website account/profile information must not imply that Android XP/reward balances are linked.
+- The website does not call Android ledger mutations or calculate its own XP.
+- Homepage cinematic footage remains a visual asset only and is not a verification feature.
+
+## Release evidence
+
+Record the exact commit, CI run, deployed website URL/status, Android API health response, applied database migration versions and physical-device test results for each release. Do not treat a successful GitHub merge as proof that Vercel, Render, Supabase or Neon are live and aligned.

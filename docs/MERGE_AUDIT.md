@@ -1,59 +1,42 @@
-# Merge Audit
+# Legacy Prototype Audit and Current Scope
 
-## Received Python project
+This document preserves the reasons the earlier standalone video/FASTag prototype was retired. It does not describe the current production architecture.
 
-Files inspected:
+## Legacy project inspected
 
-- `app.py`
-- `index.html`
-- `fastag.db`
-- `yolov8n.pt`
+The earlier standalone prototype contained:
 
-## What was genuinely functional
+- Flask upload API and static HTML UI;
+- OpenCV video sampling and Tesseract OCR;
+- SQLite plate totals/history;
+- a bundled model file;
+- client-side balances, leaderboard and reward interactions.
 
-- Flask upload API
-- OpenCV video sampling
-- Haar-cascade plate candidate detection
-- Tesseract OCR
-- Indian plate-format validation
-- SQLite plate totals/history
-- Static upload, balance and leaderboard UI
+## Problems identified
 
-## Critical problems found
-
-1. **Random safety claims** — after reading a plate, the code randomly selected entries such as signal compliance, speed limit, no-phone, seatbelt and lane discipline.
-2. **Random rewards** — points were automatically credited for those unverified events.
-3. **Unused model file** — `yolov8n.pt` was bundled but not loaded anywhere.
+1. **Random safety claims** — after reading a plate, the prototype randomly selected signal compliance, speed limit, no-phone, seatbelt and lane-discipline entries.
+2. **Random rewards** — points were credited for those unverified events.
+3. **Unused model file** — the bundled model was not loaded by the app.
 4. **Hard-coded local API URL** — the HTML only called `127.0.0.1:5000`.
-5. **No users or trip identity** — SQLite points were attached only to plate strings.
-6. **No GPS/video relationship** — footage could not be associated with a specific CrediSafe trip.
-7. **No authentication or API protection** — any caller could upload and credit points.
-8. **Client-only redemption** — reward redemption reduced only an in-memory JavaScript value and did not persist.
+5. **No account or trip ownership** — SQLite points were associated only with plate strings.
+6. **No GPS/video relationship** — footage could not be tied to a verified CrediSafe trip.
+7. **No authentication or API protection** — callers could upload and credit points.
+8. **Client-only redemption** — reward redemption changed only an in-memory JavaScript value.
 
-## Decisions made in the merged build
+## Current product decision
 
-- Next.js remains the main application and user experience.
-- Supabase remains the source of truth.
-- Python becomes a separate internal vision service.
-- The old random compliance/reward logic is not used.
-- Video performs registration-plate verification only.
-- GPS remains the safety-score source in v1.
-- Video evidence can be linked to the same trip and vehicle.
-- Short uploads are size-limited, API-key protected and deleted after processing.
-- OCR output is stored with timestamps, bounding boxes, read consistency and confidence.
-- A `video_matched` vehicle state is separate from official verification.
+Video verification, plate OCR and computer-vision analysis are outside the current CrediSafe scope. The retired website feature, APIs, UI and standalone Python prototype have been removed from the active application. Historical database migrations and records are retained for audit and are not queried as current product features.
 
-## Funding-demo claim that is supportable
+The homepage still uses cinematic driving footage as a visual design asset. That footage is not user evidence, is not analyzed, and cannot affect driver scores or rewards.
 
-> CrediSafe records a GPS trip, creates a transparent speed-based safety score, and can process matching road footage through a Python service to verify that the registered vehicle appears in the evidence.
+## Current system ownership
 
-## Claims that are not supportable yet
+- **Android app:** native journey capture and local journey persistence.
+- **Android API + Neon:** telemetry validation, safety-event corroboration, confirmed XP and reward ledger.
+- **Website + Supabase:** website authentication, profile and vehicle details.
+- **Browser GPS:** session-only route measurement; no server persistence or account progression.
+- **Official provider integrations:** vehicle registry, FASTag, fuel and insurance integrations are unavailable until the required provider access and agreements exist.
 
-- automatic helmet detection
-- signal-violation detection
-- lane-discipline detection
-- phone-use detection
-- seatbelt detection
-- government traffic-camera integration
-- official FASTag/VAHAN verification
-- real cash or fuel rewards
+## Safe product statement
+
+CrediSafe records native Android journey telemetry and evaluates it on its backend before confirming driving progress. Its separate website companion manages account details and offers a temporary browser GPS route preview. It does not currently perform video verification or provide official vehicle/FASTag partner verification.

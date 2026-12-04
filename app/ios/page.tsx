@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, CircleAlert, Compass, Globe, MapPin, ShieldCh
 
 export const metadata: Metadata = {
   title: "CrediSafe for iPhone | Web Companion",
-  description: "Use the CrediSafe web companion in Safari while our native iOS app is in development. Foreground GPS trips and transparent preview scoring.",
+  description: "Use the CrediSafe website in Safari for account and vehicle details, plus a session-only browser GPS route preview. It does not verify journeys or award XP.",
 };
 
 export default function IosCompanionPage() {
@@ -24,7 +24,7 @@ export default function IosCompanionPage() {
               CrediSafe for iPhone, <span className="text-emerald-400">right in your browser.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-slate-300">
-              Our native iOS app is in development. You can already explore CrediSafe, record GPS journeys while Safari stays open, and review your web trip history.
+              The iPhone experience is currently a browser companion. You can manage your website account and measure a real GPS route while the page stays visible. The route summary remains in the current page session; it is not saved to trip history or treated as a verified drive.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/app/trip" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-400 px-6 font-bold text-[#092018] hover:bg-emerald-300">
@@ -57,16 +57,16 @@ export default function IosCompanionPage() {
         </section>
         <section className="grid gap-6 md:grid-cols-2">
           <article className="rounded-2xl border border-white/10 bg-white/[.04] p-7">
-            <h2 className="text-xl font-bold">Add CrediSafe to your Home Screen</h2>
+            <h2 className="text-xl font-bold">Use the browser companion</h2>
             <ol className="mt-5 space-y-4 text-sm leading-6 text-slate-300">
-              <li>1. Open this website in <strong className="text-white">Safari</strong> on your iPhone.</li>
-              <li>2. Tap <strong className="text-white">Share</strong> and choose <strong className="text-white">Add to Home Screen</strong>.</li>
-              <li>3. Open CrediSafe from its icon and allow location access when recording a trip.</li>
+              <li>1. Open CrediSafe in <strong className="text-white">Safari</strong> and sign in to manage your website profile and vehicle details.</li>
+              <li>2. Open the route page, keep it visible and grant location permission to measure a route.</li>
+              <li>3. Review the distance, duration and speed summary before leaving the page. It is temporary and is not added to verified trip history.</li>
             </ol>
           </article>
           <article className="rounded-2xl border border-amber-400/30 bg-amber-400/[.05] p-7">
             <div className="flex items-center gap-2 text-amber-200"><CircleAlert size={21}/><h2 className="text-xl font-bold">Important limitations</h2></div>
-            <p className="mt-5 text-sm leading-7 text-slate-300">Safari cannot promise continuous GPS recording while the phone is locked or the app is backgrounded. Keep the page visible during a web trip. Browser trips do not use the Android accelerometer-based driving rules or receive cloud-confirmed Android safety rewards.</p>
+            <p className="mt-5 text-sm leading-7 text-slate-300">Safari cannot promise continuous GPS recording while the phone is locked or the page is backgrounded. Keep the page visible during a route preview. Browser measurements do not include Android motion evidence, do not produce a verified safety score, are not persisted as a trip and do not receive XP or rewards.</p>
           </article>
         </section>
         <div className="mt-8 flex items-center gap-3 text-sm text-slate-400"><CheckCircle2 size={18} className="text-emerald-400"/> One website, two experiences: Android telemetry app and iPhone web companion.</div>

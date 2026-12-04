@@ -3,7 +3,7 @@
 CrediSafe is one product with two complementary clients:
 
 - **Android:** the native driving app. It records GPS and phone-motion evidence, persists journeys locally, syncs telemetry and receives server-authoritative validation and reward decisions.
-- **Website:** the account and evidence companion. It manages authenticated profile and vehicle details, can capture and summarize actual browser GPS route measurements in the current page session.
+- **Website:** the account companion. It manages authenticated profile and vehicle details and can measure actual browser GPS route metrics in the current page session.
 
 ## Product contract
 
@@ -17,7 +17,7 @@ Android and website currently use separate identity/data systems (custom Android
 
 | Capability | Android | Website |
 |---|---|---|
-| GPS journey | Native foreground service | Optional browser route capture |
+| GPS journey | Native foreground service | Optional browser route preview |
 | Accelerometer / gyroscope / orientation | Yes | No |
 | Mobility recognition | Android Activity Recognition | No |
 | Road matching | Backend Valhalla / OSM | No verified road-limit decision |
@@ -46,9 +46,10 @@ Interrupted journeys remain classified as interrupted and do not earn XP or rewa
 ## Website capabilities
 
 - Authenticated profile and vehicle details.
-- In-session browser GPS route measurement only; no server persistence.
+- In-session browser GPS route measurement only; no server persistence for new captures.
 - Authenticated account data loaded from Supabase.
-- No local demo fallback, sample account, synthetic route or website XP calculation. New browser GPS captures are not sent to the legacy XP-coupled trip RPC or persisted.
+- No local demo fallback, sample account, synthetic route or website XP calculation.
+- No PWA install prompt, offline app shell or video-verification feature.
 
 ## Important safety rule
 

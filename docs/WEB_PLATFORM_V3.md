@@ -1,28 +1,28 @@
-# CrediSafe Web Platform v3 — Account and Evidence Companion
+# CrediSafe Web Platform — Account Companion
 
 ## Purpose and scope
 
-The website provides the public product experience, authenticated profile and vehicle management, in-session browser GPS route measurement and a restricted read-only team operations dashboard.
+The website provides the public product experience, authenticated profile and vehicle management, an optional in-session browser GPS route preview, and a restricted read-only team operations dashboard.
 
-It does not emulate Android telematics, create synthetic journeys, generate XP previews, or pretend that website and Android identities are unified.
+It does not emulate Android telematics, create synthetic journeys, generate XP previews, issue rewards, or pretend that website and Android identities are unified.
 
-## iPhone experience
+## Browser experience
 
-- Route: `/ios`; Safari users see a tailored entry link from the header.
-- Route capture: `/app/trip`; records real browser GPS samples while the page remains visible.
-- On visibility/background interruptions, active recording is stopped and the partial route is discarded.
-- Browser GPS stores route metrics only. It does not issue a verified safety score, XP, streak, leaderboard points or reward value.
-- Android remains the platform for phone-sensor evidence and server-validated driving results.
-- PWA installation does not grant native-style background geolocation.
+- Route: `/ios` explains the browser companion experience for iPhone users; it is not a native iOS app.
+- Route capture: `/app/trip` measures actual browser GPS samples while the page remains visible.
+- When the page is backgrounded or hidden, recording stops and the partial route is discarded.
+- The captured summary exists in the current page session only. It is not persisted as a new trip or added to server trip history.
+- Browser GPS does not produce a verified safety score, XP, streak, leaderboard points or reward value.
+- Android remains the platform for native motion evidence and server-validated driving results.
 
 ## Website data policy
 
 - Supabase Auth is required for private account data.
-- The website loads only the authenticated user's profile, vehicles and previously stored browser GPS route records.
-- Historical simulation rows are excluded from route history.
+- The website loads the authenticated user's own profile and vehicle records.
 - No sample profile, demo vehicle, locally generated trip, synthetic XP balance, fake voucher or placeholder leaderboard entry is substituted when data is absent.
 - If Supabase is not configured or an account cannot be loaded, the application shows an explicit unavailable state.
 - Web reward redemption is unavailable. The website does not call the legacy reward-claim RPC.
+- Browser GPS previews are not sent to the legacy XP-coupled trip RPC and are not persisted by the current build.
 
 ## Secure admin architecture
 
@@ -58,17 +58,17 @@ The bridge must not return raw GPS samples, emails, phone numbers, device IDs or
 ## Data-source separation
 
 - Android: Render + Neon custom auth, native sensor Rules Engine and authoritative XP/reward ledger.
-- Website: Supabase Auth, profile/vehicle management and in-session browser GPS route metrics.
+- Website: Supabase Auth, profile/vehicle management and in-session browser GPS route preview.
 - Admin: authenticated website proxy to read-only Android aggregate data.
 - Web and Android identities remain separate until explicit, verified account linking is delivered.
 - Browser GPS does not produce an authoritative safety score, XP, streak or reward points.
-- The website contains no presentation simulation or synthetic account progression. New browser GPS captures are not persisted until a safe route-storage contract exists.
-- A unified identity, Android-backed web dashboard, cross-device history and single reward ledger remain separate integration milestones.
+- New browser GPS captures are not persisted until a safe route-storage contract exists.
+- A unified identity, Android-backed web dashboard, cross-device history and a single reward ledger remain separate integration milestones.
 
 ## Privacy and product limitations
 
 - Browser GPS is reliable only while the page remains foregrounded.
-- Installing the website as a Home Screen app does not grant native-style continuous background recording.
+- The website is a normal browser experience. It does not provide PWA installation, offline app-shell caching or native-style background recording.
 - Video verification and computer-vision analysis are outside the current product scope.
 - All monitoring is read-only; changing user scores requires a separate audited governance workflow.
 

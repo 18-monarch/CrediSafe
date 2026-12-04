@@ -1,86 +1,69 @@
-# API Reference
+# Website API Reference
 
-All production endpoints require an authenticated Supabase session.
+This document covers the current Next.js website endpoints. They use the signed-in Supabase session; they are not the Android driving API.
 
-## `GET /api/mvp`
+## Account snapshot
 
-Returns the complete product snapshot:
+### `GET /api/mvp`
 
-- profile
-- vehicles
-- trips
-- rewards
-- claims
-- leaderboard
+Requires an authenticated Supabase user. Returns that user's website profile, vehicles and eligible historical GPS-mode trip rows. Legacy simulation rows are excluded. This read endpoint does not create journeys and does not connect to the Android/Neon ledger.
 
-## `POST /api/trips/simulate`
+## Profile and vehicles
 
-```json
-{
-  "vehicleId": "optional-uuid",
-  "preset": "safe_city"
-}
-```
+### `PATCH /api/profile`
 
-Presets: `safe_city`, `mixed_city`.
-
-## `POST /api/trips/complete`
+Updates the authenticated user's website profile fields:
 
 ```json
 {
-  "vehicleId": "optional-uuid",
-  "startedAt": "ISO timestamp",
-  "endedAt": "ISO timestamp",
-  "points": [
-    {
-      "latitude": 22.30,
-      "longitude": 73.20,
-      "timestamp": 1782000000000,
-      "accuracy": 12,
-      "speed": 8.2,
-      "heading": 120
-    }
-  ]
+  "fullName": "Driver Name",
+  "city": "Vadodara"
 }
 ```
 
-Browser speed is supplied in metres per second and converted server-side.
+### `POST /api/vehicles`
 
-## `POST /api/vehicles`
+Adds a user-entered vehicle record for the authenticated user:
 
-Adds a vehicle and optionally marks it primary.
+```json
+{
+  "registrationNumber": "GJ00XX0000",
+  "makeModel": "Vehicle make and model",
+  "vehicleType": "car",
+  "isPrimary": true
+}
+```
 
-## `PATCH /api/profile`
+Accepted vehicle types are `car`, `bike`, `scooter` and `other`. The record is user-entered and is not official ownership or registration verification.
 
-Updates driver name and city.
+## Health
 
-## `POST /api/rewards/:id/claim`
+### `GET /api/health`
 
-Atomically spends reward points and creates a prototype voucher claim.
+Returns low-detail website health and whether Supabase configuration is present.
 
----
+### `GET /api/health/auth`
 
-## Unified video-verification APIs
+Checks Supabase Auth provider connectivity and selected public sign-up settings. It does not authenticate a real user or guarantee email delivery.
 
-### `GET /api/vision/status`
+## Disabled website reward mutation
 
-Checks whether the configured Python service is reachable.
+### `POST /api/rewards/{id}/claim`
 
-### `POST /api/vision/analyze`
+Returns HTTP 410. Website reward issuance is unavailable while website and Android identities/ledgers remain separate. This route must not call the legacy Supabase reward-claim function.
 
-Multipart fields:
+## Not available on the website
 
-- `video` — required short video file
-- `tripId` — optional CrediSafe GPS trip
-- `vehicleId` — selected rider vehicle
-- `expectedPlate` — used only in local demo mode; Supabase mode loads it from the authenticated user's vehicle
+The following legacy endpoints are not part of the current application:
 
-The route validates ownership, proxies the clip to the API-key-protected Python service, stores evidence and returns a `VideoAnalysis` result.
+- `POST /api/trips/simulate`
+- `POST /api/trips/complete`
+- `GET /api/vision/status`
+- `POST /api/vision/analyze`
+- Python video-analysis endpoints
 
-### Python `GET /health`
+Browser GPS route measurements are foreground-only and session-only. They are not submitted to an XP-settlement API and do not generate verified safety scores, XP or rewards.
 
-Reports OpenCV, Tesseract, upload limit and behaviour-model status.
+## Android API
 
-### Python `POST /v1/analyze`
-
-Internal server-to-server multipart endpoint. Requires `X-CrediSafe-Key` when `VISION_API_KEY` is configured.
+For authenticated trip/event/telemetry upload, road context, live telemetry and server-authoritative trip completion, use the separate [Android API contract](https://github.com/18-monarch/CrediSafeAndroid/blob/main/backend/API_CONTRACT.md).

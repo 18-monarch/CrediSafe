@@ -5,7 +5,6 @@ import { Header, Brand } from "./Header";
 import { Reveal } from "./Reveal";
 import {
   ArrowIcon,
-  CameraIcon,
   FuelIcon,
   GaugeIcon,
   PinIcon,
@@ -32,7 +31,7 @@ function Content() {
               <Reveal><div className="eyebrow"><i /> Safe mobility intelligence</div></Reveal>
               <Reveal delay={0.05}><h1>Drive safe.<br /><span>Earn with evidence.</span></h1></Reveal>
               <Reveal delay={0.1}>
-                <p>CrediSafe’s Android app records GPS and phone-motion evidence during a real journey. The server validates that evidence before confirming a safety result, XP or rewards. The website manages account details and reviewable video evidence; it does not generate synthetic driving results.</p>
+                <p>CrediSafe’s Android app records GPS, motion and mobility evidence during a real journey. Its backend checks persisted telemetry before confirming driving results, XP or rewards. The website is a separate account companion for profile and vehicle details; browser GPS measurements remain in the current page session only.</p>
               </Reveal>
               <Reveal delay={0.14} className="hero-actions">
                 <a href="#journey" className="primary-button">Explore the product <ArrowIcon /></a>
@@ -40,8 +39,8 @@ function Content() {
               </Reveal>
               <Reveal delay={0.18} className="hero-stats">
                 <div><strong>Android</strong><span>Native journey capture</span></div>
-                <div><strong>Server</strong><span>Evidence validation</span></div>
-                <div><strong>Video</strong><span>Reviewable records</span></div>
+                <div><strong>API</strong><span>Evidence validation</span></div>
+                <div><strong>Website</strong><span>Account companion</span></div>
               </Reveal>
             </div>
           </div>
@@ -119,7 +118,7 @@ function Content() {
               <div className="integration-cards">
                 <Reveal delay={0.12}><article><PinIcon /><span className="status simulated">Android</span><h3>GPS and motion capture</h3><p>Native journey capture is handled by the Android app.</p></article></Reveal>
                 <Reveal delay={0.16}><article><GaugeIcon /><span className="status simulated">Not connected</span><h3>Vehicle and FASTag data</h3><p>No official vehicle registry or FASTag partner API is connected.</p></article></Reveal>
-                <Reveal delay={0.2}><article><CameraIcon /><span className="status simulated">Review evidence</span><h3>Video analysis</h3><p>Plate OCR and visible observations are reviewable; they do not automatically penalise a driver.</p></article></Reveal>
+                <Reveal delay={0.2}><article><RouteIcon /><span className="status">Session only</span><h3>Browser GPS preview</h3><p>The website can measure an actual route while the page is active. The summary is not saved, safety-scored or rewarded.</p></article></Reveal>
               </div>
             </div>
           </div>
@@ -130,12 +129,12 @@ function Content() {
             <div className="story-copy wide-copy">
               <Reveal><div className="section-kicker"><ShieldIcon /> Product boundaries</div></Reveal>
               <Reveal delay={0.05}><h2>Trust comes before automation.</h2></Reveal>
-              <Reveal delay={0.1}><p>CrediSafe keeps account data, route metrics, video observations and verified driving progress clearly separated until the required systems are genuinely connected.</p></Reveal>
+              <Reveal delay={0.1}><p>CrediSafe keeps website account data, session-only browser route measurements and Android-verified driving progress clearly separated.</p></Reveal>
               <div className="pilot-proof-grid">
                 <Reveal delay={0.12}><article><span>01</span><h3>Android telematics</h3><p>GPS, motion sensors and interrupted-journey handling.</p></article></Reveal>
                 <Reveal delay={0.16}><article><span>02</span><h3>Server decisions</h3><p>Confirmed XP and rewards require validated journey evidence.</p></article></Reveal>
                 <Reveal delay={0.2}><article><span>03</span><h3>Website account</h3><p>Real profile and vehicle details, without local sample records.</p></article></Reveal>
-                <Reveal delay={0.24}><article><span>04</span><h3>Video evidence</h3><p>Uploaded clips, plate reads and confidence-led observations.</p></article></Reveal>
+                <Reveal delay={0.24}><article><span>04</span><h3>Browser GPS preview</h3><p>Foreground route measurements are session-only and do not create verified trip records.</p></article></Reveal>
               </div>
               <Reveal delay={0.28} className="pilot-trust-line"><i /> No synthetic scores, accounts, vouchers or rankings.</Reveal>
             </div>
@@ -146,7 +145,7 @@ function Content() {
           <div className="section-shell final-copy">
             <Reveal><div className="section-kicker">CrediSafe</div></Reveal>
             <Reveal delay={0.05}><h2>Real journeys. Evidence-led progress.</h2></Reveal>
-            <Reveal delay={0.1}><p>Use Android for verified journey capture and progress. Use the website to manage your account and review video evidence.</p></Reveal>
+            <Reveal delay={0.1}><p>Use Android to record journeys and receive server-confirmed progress. Use the website to manage its separate profile and vehicle account; browser GPS is a session-only route preview.</p></Reveal>
             <Reveal delay={0.14} className="hero-actions centered">
               <a href="/app/dashboard" className="primary-button">Open CrediSafe</a>
               <a href="#hero" className="secondary-button">Back to top</a>
