@@ -134,7 +134,9 @@ begin
     raise exception 'Invalid preview score';
   end if;
 
-  if p_xp_earned is null or p_xp_earned < 0 or p_xp_earned > 38 then
+  -- Accept legacy client estimates during rollout; the value is ignored
+  -- and the inserted trip always stores zero account XP.
+  if p_xp_earned is null or p_xp_earned < 0 then
     raise exception 'Invalid XP preview';
   end if;
 
