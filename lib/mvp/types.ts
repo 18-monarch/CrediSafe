@@ -35,13 +35,28 @@ export interface Trip {
   maximumSpeedKmh: number;
   gpsQuality: number;
   pointCount: number;
+  verificationStatus?: "verified";
+  safetyScore?: number;
+  xpEarned?: number;
+  rewardPointsEarned?: number;
+  rulesetVersion?: string;
+  mobilityMode?: string;
+}
+
+export interface VerifiedProgress {
+  totalXp: number;
+  rewardPoints: number;
+  currentLevel: number;
+  verifiedTripCount: number;
+  verifiedDistanceKm: number;
 }
 
 export interface MvpSnapshot {
   profile: DriverProfile;
   vehicles: Vehicle[];
   trips: Trip[];
-  backendMode: "supabase" | "unconfigured" | "unavailable";
+  verifiedProgress?: VerifiedProgress;
+  backendMode: "credisafe" | "supabase" | "unconfigured" | "unavailable";
 }
 
 export interface TripResultInput {

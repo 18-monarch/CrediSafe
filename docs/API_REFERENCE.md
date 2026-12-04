@@ -1,69 +1,69 @@
-# Website API Reference
+# Website and account bridge API reference
 
-This document covers the current Next.js website endpoints. They use the signed-in Supabase session; they are not the Android driving API.
+Website endpoints use the authenticated Supabase session. For linked accounts, Next.js makes signed server-to-server requests to the Android API. Browser code never receives the Android bearer token.
 
-## Account snapshot
+## Website API
 
 ### `GET /api/mvp`
 
-Requires an authenticated Supabase user. Returns that user's website profile, vehicles and eligible historical GPS-mode trip rows. Legacy simulation rows are excluded. This read endpoint does not create journeys and does not connect to the Android/Neon ledger.
+Requires Supabase authentication. For a linked account it reads the profile, vehicles, verified progress and `VALIDATED` trip summaries from the Android API. For an unlinked account it reads only that user's existing Supabase profile and vehicle data plus historical browser GPS-only records. If the linked Android API is unavailable, the route fails closed rather than falling back to stale website data as verified progress.
 
-## Profile and vehicles
+### `POST /api/account/link`
+
+Requires a signed-in Supabase user and same-origin request. The body contains Android account credentials and an optional display name for explicitly creating a new Android account. The user must first accept the link/import consent in the website UI. The Next.js server authenticates to Android, signs the account-link import proof and stores Android session tokens in an HttpOnly server cookie. The user's Android password is not persisted or logged.
+
+### `DELETE /api/account/link`
+
+Same-origin sign-out helper. Revokes the linked Android device refresh session where possible and clears the HttpOnly token cookie.
 
 ### `PATCH /api/profile`
 
-Updates the authenticated user's website profile fields:
-
-```json
-{
-  "fullName": "Driver Name",
-  "city": "Vadodara"
-}
-```
+Updates the website Supabase profile before linking. After linking, the update is sent to the Android API and changes the canonical Android profile.
 
 ### `POST /api/vehicles`
 
-Adds a user-entered vehicle record for the authenticated user:
+Adds user-entered vehicle details to Supabase before linking. After linking, it creates the vehicle in Android/Neon. Vehicle details are not official ownership verification.
 
-```json
-{
-  "registrationNumber": "GJ00XX0000",
-  "makeModel": "Vehicle make and model",
-  "vehicleType": "car",
-  "isPrimary": true
-}
-```
+## Android website bridge API
 
-Accepted vehicle types are `car`, `bike`, `scooter` and `other`. The record is user-entered and is not official ownership or registration verification.
+All paths below are under `/v1/web`. They require:
+1. a valid Android access JWT;
+2. a signed website-server HMAC assertion bound to method, exact request path, Supabase subject, timestamp, nonce and body digest;
+3. an active database mapping from that Supabase subject to the authenticated Android user;
+4. a fresh nonce that has not previously been used.
 
-## Health
+### `POST /v1/web/link`
 
-### `GET /api/health`
+Creates the explicit one-to-one account mapping and imports website profile/vehicle metadata. Profile fields only fill blank Android values. Vehicle rows use the Supabase vehicle UUID as a stable external ID and remain `UNVERIFIED`. Replays and cross-account conflicts are rejected.
 
-Returns low-detail website health and whether Supabase configuration is present.
+### `GET /v1/web/me`
 
-### `GET /api/health/auth`
+Returns only the linked account's:
+- profile name/city;
+- vehicle metadata and verification state;
+- server-validated trip summaries (`status = VALIDATED`);
+- aggregate verified distance/trip count;
+- authoritative XP/reward totals and bounded ledger summaries.
 
-Checks Supabase Auth provider connectivity and selected public sign-up settings. It does not authenticate a real user or guarantee email delivery.
+It does not return email, raw GPS points, telemetry payloads or other users' data.
 
-## Disabled website reward mutation
+### `PATCH /v1/web/profile`
 
-### `POST /api/rewards/{id}/claim`
+Updates linked Android name/city fields.
 
-Returns HTTP 410. Website reward issuance is unavailable while website and Android identities/ledgers remain separate. This route must not call the legacy Supabase reward-claim function.
+### `POST /v1/web/vehicles`
 
-## Not available on the website
+Creates user-entered vehicle data as `UNVERIFIED`.
 
-The following legacy endpoints are not part of the current application:
+## Configuration
 
-- `POST /api/trips/simulate`
-- `POST /api/trips/complete`
-- `GET /api/vision/status`
-- `POST /api/vision/analyze`
-- Python video-analysis endpoints
+Render and Vercel must share the same random 32+ character server-only `CREDISAFE_WEB_LINK_SECRET`. Vercel also sets `CREDISAFE_API_URL`. Existing Supabase URL and publishable key remain for transitional website sign-in. See [the account-bridge rollout contract](UNIFIED_ACCOUNT_BRIDGE.md).
 
-Browser GPS route measurements are foreground-only and session-only. They are not submitted to an XP-settlement API and do not generate verified safety scores, XP or rewards.
+## Disabled website mutations and unavailable features
 
-## Android API
+- Website reward redemption remains unavailable; the website does not issue voucher claims.
+- The public leaderboard is not connected to this release.
+- Browser GPS previews remain session-only and never call an XP-settlement endpoint.
+- Legacy simulation/video-analysis endpoints are not part of the active website.
 
-For authenticated trip/event/telemetry upload, road context, live telemetry and server-authoritative trip completion, use the separate [Android API contract](https://github.com/18-monarch/CrediSafeAndroid/blob/main/backend/API_CONTRACT.md).
+The separate Android trip/event/telemetry API is documented in the [Android API contract](https://github.com/18-monarch/CrediSafeAndroid/blob/main/backend/API_CONTRACT.md).

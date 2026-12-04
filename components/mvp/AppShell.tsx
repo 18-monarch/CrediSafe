@@ -8,6 +8,7 @@ import {
   Gauge,
   History,
   LayoutDashboard,
+  Link2,
   LogOut,
   Menu,
   Trophy,
@@ -21,10 +22,11 @@ import { MvpProvider, useMvp } from "./MvpProvider";
 const nav = [
   { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/app/trip", label: "Record a route", icon: Gauge },
-  { href: "/app/trips", label: "Route history", icon: History },
+  { href: "/app/trips", label: "Trip history", icon: History },
   { href: "/app/rewards", label: "Rewards", icon: Award },
   { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/app/profile", label: "Profile & vehicle", icon: UserRound },
+  { href: "/app/link", label: "Account connection", icon: Link2 },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -40,10 +42,12 @@ function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { snapshot, message, clearMessage } = useMvp();
-  const connected = snapshot.backendMode === "supabase";
+  const connected = snapshot.backendMode === "supabase" || snapshot.backendMode === "credisafe";
+  const unified = snapshot.backendMode === "credisafe";
   const driverName = snapshot.profile.fullName.trim() || "Account";
 
   async function signOut() {
+    await fetch("/api/account/link", { method: "DELETE" }).catch(() => undefined);
     const supabase = createClient();
     if (supabase) await supabase.auth.signOut();
     router.push("/");
@@ -75,13 +79,13 @@ function Shell({ children }: { children: ReactNode }) {
 
         <div className="mvp-sidebar-foot">
           <div className="mvp-mode-card">
-            <span className={`mvp-status-dot ${connected ? "live" : "demo"}`} />
+            <span className={`mvp-status-dot ${unified ? "live" : "demo"}`} />
             <div>
-              <strong>{connected ? "Supabase connected" : "Account data unavailable"}</strong>
-              <small>{connected ? "Authenticated cloud data" : "No local demo fallback"}</small>
+              <strong>{unified ? "Android account linked" : connected ? "Website account only" : "Account data unavailable"}</strong>
+              <small>{unified ? "Verified progress synced from API" : connected ? "Link Android for verified progress" : "No local demo fallback"}</small>
             </div>
           </div>
-          <button className="mvp-nav-action" onClick={signOut}><LogOut size={18} /> Exit CrediSafe</button>
+          <button className="mvp-nav-action" onClick={signOut}><LogOut size={18} /> Sign out</button>
         </div>
       </aside>
 
@@ -96,7 +100,7 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
           <div className="mvp-driver-pill">
             <span>{driverName.slice(0, 1).toUpperCase()}</span>
-            <div><strong>{driverName}</strong><small>{connected ? snapshot.profile.city || "CrediSafe account" : "Not connected"}</small></div>
+            <div><strong>{driverName}</strong><small>{unified ? "Unified CrediSafe account" : connected ? snapshot.profile.city || "Website account" : "Not connected"}</small></div>
           </div>
         </header>
 
@@ -112,7 +116,7 @@ function Shell({ children }: { children: ReactNode }) {
             <section className="mvp-panel">
               <span className="mvp-eyebrow">Account connection required</span>
               <h1>Live account data is unavailable.</h1>
-              <p>CrediSafe no longer creates a sample profile, vehicle, journey, XP balance or reward catalogue. Configure the production Supabase connection and sign in to load your real account records.</p>
+              <p>CrediSafe no longer creates sample profiles, vehicles, journeys, XP balances or reward claims. Configure the website sign-in service to load your account records.</p>
               <Link className="mvp-button primary" href="/login">Return to sign in</Link>
             </section>
           )}
