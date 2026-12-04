@@ -19,23 +19,23 @@ import { useDemo } from "./DemoContext";
 import { Reveal } from "./Reveal";
 
 const xpRows = [
-  ["Valid trip completion", "+25"],
-  ["Safety score 97/100", "+110"],
-  ["Validated distance", "+16"],
-  ["Clean-trip bonus", "+25"],
-  ["Trusted GPS data", "+15"],
+  ["Completion base", "+8 XP"],
+  ["Safety bonus · capped", "Up to +22 XP"],
+  ["Exposure factor", "0.75×–1.25×"],
+  ["Telemetry quality factor", "0.70×–1.00×"],
+  ["Illustrative total", "~25 XP · not credited"],
 ] as const;
 
 const workingNow = [
   {
     icon: <Route size={20} />,
     title: "Live journey capture",
-    body: "Distance, duration, speed and GPS quality are recorded only while a trip is active.",
+    body: "The Android app records GPS and phone motion sensors during an active journey. Browser GPS on this site is a route preview only.",
   },
   {
     icon: <Sparkles size={20} />,
     title: "Explainable XP",
-    body: "Every point is broken down clearly, with eligibility and anti-gaming limits built in.",
+    body: "Android estimates XP locally, then the server independently validates telemetry before confirming any account XP or rewards.",
   },
   {
     icon: <Camera size={20} />,
@@ -45,7 +45,7 @@ const workingNow = [
   {
     icon: <LockKeyhole size={20} />,
     title: "User-owned data",
-    body: "Supabase authentication and row-level policies keep profiles, trips and vehicles separated.",
+    body: "The website and Android app currently have separate account and trip databases. Account linking is a future integration.",
   },
 ] as const;
 
@@ -79,7 +79,7 @@ export function MobileExperience() {
             <h1 id="mobile-hero-title">Drive safe.<br /><span>Earn more.</span></h1>
           </Reveal>
           <Reveal delay={0.08}>
-            <p>CrediSafe turns responsible journeys into transparent scores, XP and useful reward progress.</p>
+            <p>The Android app records GPS and motion evidence. Its server validates each journey before confirming safety results, XP or rewards. This website shows demonstrations and route previews only.</p>
           </Reveal>
           <Reveal delay={0.12} className="mobile-hero-actions">
             <a href="/app/trip" className="mobile-primary-action">Start your journey <ArrowRight size={17} /></a>
@@ -87,9 +87,9 @@ export function MobileExperience() {
           </Reveal>
 
           <Reveal delay={0.16} className="mobile-proof-strip">
-            <div><strong>{demo.score}</strong><span>Safety score</span></div>
-            <div><strong>+186</strong><span>Explainable XP</span></div>
-            <div><strong>+93</strong><span>Reward points</span></div>
+            <div><strong>{demo.score > 0 ? demo.score : "—"}</strong><span>Synthetic demo score</span></div>
+            <div><strong>~25</strong><span>XP estimate · not credited</span></div>
+            <div><strong>0</strong><span>Web reward points</span></div>
           </Reveal>
         </div>
       </section>
@@ -98,16 +98,16 @@ export function MobileExperience() {
         <Reveal>
           <div className="mobile-section-kicker"><Gauge size={16} /> One transparent result</div>
           <h2>Drivers should always know why they earned it.</h2>
-          <p>CrediSafe converts one eligible journey into a safety result with no hidden scoring.</p>
+          <p>The Android server makes the final decision from uploaded GPS, motion and journey evidence. This card is a synthetic example, not a verified driver result.</p>
         </Reveal>
 
         <Reveal delay={0.08} className="mobile-result-card">
           <div className="mobile-result-top">
             <div className="mobile-score-ring"><span><strong>97</strong><small>Safety</small></span></div>
             <div>
-              <span className="mobile-live-label"><i /> Eligible GPS trip</span>
-              <h3>+191 XP</h3>
-              <p>Clear, capped and reviewable.</p>
+              <span className="mobile-live-label"><i /> Synthetic demo scenario</span>
+              <h3>~25 XP estimate</h3>
+              <p>Illustrative only · no account XP or rewards credited.</p>
             </div>
           </div>
           <div className="mobile-xp-lines">
@@ -116,20 +116,20 @@ export function MobileExperience() {
             ))}
           </div>
           <div className="mobile-result-summary">
-            <span>Lifetime progress <b>+191 XP</b></span>
-            <span>Spendable value <b>+95 points</b></span>
+            <span>Confirmed XP <b>0</b></span>
+            <span>Verified reward points <b>0</b></span>
           </div>
         </Reveal>
 
         <Reveal delay={0.14} className="mobile-loop-card">
-          <span>Complete product loop</span>
+          <span>Android verified journey flow</span>
           <div className="mobile-loop-flow">
             {[
-              ["01", "Trip"],
-              ["02", "Score"],
-              ["03", "XP"],
-              ["04", "Reward"],
-              ["05", "Rank"],
+              ["01", "Record"],
+              ["02", "Upload"],
+              ["03", "Verify"],
+              ["04", "Confirm"],
+              ["05", "Progress"],
             ].map(([number, label], index) => (
               <div key={label}>
                 <i>{number}</i><strong>{label}</strong>{index < 4 && <em>→</em>}
@@ -163,17 +163,17 @@ export function MobileExperience() {
         <Reveal>
           <div className="mobile-section-kicker gold"><Fuel size={16} /> Useful value</div>
           <h2>Progress should lead somewhere meaningful.</h2>
-          <p>Lifetime XP builds recognition. Eligible GPS trips separately create reward points for future partner benefits.</p>
+          <p>Only server-validated Android journeys can earn confirmed XP and reward points. The website catalogue is illustrative, web redemption is disabled, and web/Android accounts are not linked yet.</p>
         </Reveal>
 
         <Reveal delay={0.08} className="mobile-reward-card">
           <div className="mobile-reward-head">
             <span><Fuel size={20} /></span>
-            <div><small>Next reward</small><strong>₹200 Fuel Voucher</strong></div>
-            <b>{demo.rewardProgress}%</b>
+            <div><small>Partner catalogue preview</small><strong>₹200 Fuel Voucher</strong></div>
+            <b>Demo</b>
           </div>
           <div className="mobile-reward-track"><motion.span initial={{ width: 0 }} whileInView={{ width: `${demo.rewardProgress}%` }} viewport={{ once: true }} transition={{ duration: 1.1 }} /></div>
-          <div className="mobile-reward-meta"><span>{demo.rewardPoints.toLocaleString("en-IN")} points earned</span><strong>{Math.max(0, 2000 - demo.rewardPoints).toLocaleString("en-IN")} remaining</strong></div>
+          <div className="mobile-reward-meta"><span>Verified Android points only</span><strong>Web redemption unavailable</strong></div>
         </Reveal>
 
         <Reveal delay={0.12} className="mobile-reward-types">
@@ -205,21 +205,19 @@ export function MobileExperience() {
       <section className="mobile-section mobile-rank-section">
         <Reveal>
           <div className="mobile-section-kicker"><Trophy size={16} /> Positive recognition</div>
-          <h2>Make safer habits visible.</h2>
-          <p>Levels, streaks and rankings recognise consistency without encouraging aggressive competition.</p>
+          <h2>Verified recognition, not invented rankings.</h2>
+          <p>Leaderboard positions will appear only when the website is connected to the Android verified XP ledger. Synthetic journeys never create a rank.</p>
         </Reveal>
         <Reveal delay={0.08} className="mobile-rank-card">
-          <div><span>{Math.max(1, demo.rank - 1)}</span><b>Arjun Verma</b><small>{(demo.totalXp + 30).toLocaleString("en-IN")} XP</small></div>
-          <div className="you"><span>{demo.rank}</span><b>You</b><small>{demo.totalXp.toLocaleString("en-IN")} XP</small></div>
-          <div><span>{demo.rank + 1}</span><b>Rohan Mehta</b><small>{Math.max(0, demo.totalXp - 40).toLocaleString("en-IN")} XP</small></div>
+          <div className="you"><span>—</span><b>Android leaderboard not connected</b><small>Verified rankings only</small></div>
         </Reveal>
       </section>
 
       <section className="mobile-section mobile-final-section">
         <Reveal>
           <span className="mobile-final-mark"><ShieldCheck size={26} /></span>
-          <h2>Turn every safe journey into progress.</h2>
-          <p>Record a trip, understand the result and watch responsible behaviour become visible value.</p>
+          <h2>Verified journeys. Clear decisions.</h2>
+          <p>Use Android to record a real journey. The server validates the evidence before confirming a score, XP or reward.</p>
           <a href="/app/dashboard" className="mobile-primary-action">Open CrediSafe <ArrowRight size={17} /></a>
         </Reveal>
       </section>
