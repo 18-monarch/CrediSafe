@@ -21,7 +21,7 @@ export default function TripsPage() {
       />
 
       {snapshot.trips.length === 0 ? (
-        <EmptyState icon={<Route size={28} />} title="No completed trips yet" description="Run the safe-city simulation or record a live GPS journey to create your first result." action={<Link href="/app/trip" className="mvp-button primary">Start first trip</Link>} />
+        <EmptyState icon={<Route size={28} />} title="No completed trips yet" description="Run a presentation simulation or save a foreground-only browser GPS route preview. Confirmed driving results require Android telemetry validation." action={<Link href="/app/trip" className="mvp-button primary">Start first trip</Link>} />
       ) : (
         <div className="mvp-trip-list">
           {snapshot.trips.map((trip) => {
