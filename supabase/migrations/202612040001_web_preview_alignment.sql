@@ -76,6 +76,15 @@ set metadata = coalesce(metadata, '{}'::jsonb) || jsonb_build_object(
 where mode in ('simulation', 'gps')
   and coalesce(metadata ->> 'accountAwardStatus', '') <> 'PREVIEW_ONLY';
 
+-- Legacy streaks were based on browser/simulation activity, not verified
+-- Android driving evidence. Reset the unverified streak counters while
+-- preserving lifetime XP history and the original legacy trip records.
+update public.profiles
+set current_streak = 0,
+    best_streak = 0,
+    last_trip_date = null
+where current_streak <> 0 or best_streak <> 0 or last_trip_date is not null;
+
 -- 4) Keep the existing RPC signature for backwards-compatible web trip
 -- history. Ignore client XP/reward values and never advance any account state.
 create or replace function public.record_trip_result(
