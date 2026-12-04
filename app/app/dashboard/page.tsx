@@ -39,8 +39,8 @@ export default function DashboardPage() {
         <article className="mvp-panel mvp-hero-panel">
           <div className="mvp-panel-copy">
             <span className="mvp-panel-kicker"><Sparkles size={16} /> Complete product loop</span>
-            <h2>One safe journey creates visible progress.</h2>
-            <p>Record a real GPS trip, then attach road footage. CrediSafe calculates the journey score and the Python layer verifies visible registration-plate evidence for the same vehicle.</p>
+            <h2>Understand the journey before earning rewards.</h2>
+            <p>Explore deterministic demonstrations, inspect browser GPS route previews and review vehicle video evidence. Confirmed driving scores, XP and rewards require a server-validated journey recorded by the Android app.</p>
             <div className="mvp-button-row">
               <Link className="mvp-button primary" href="/app/trip">Start journey</Link>
               <Link className="mvp-button secondary" href="/app/trips">View history</Link>
