@@ -41,7 +41,7 @@ export function totalXpRequiredForLevel(level: number): number {
 }
 
 function numericLevel(level: DriverLevel): number {
-  const parsed = Number(level.replace(/^Level\\s+/i, ""));
+  const parsed = Number(level.replace(/^Level\s+/i, ""));
   return Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
 }
 
