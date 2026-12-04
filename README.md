@@ -11,7 +11,7 @@ Only a **server-validated Android journey** can change confirmed lifetime XP, st
 
 The website does not create sample profiles, sample vehicles, simulated trips, synthetic XP, voucher examples, local demo accounts or placeholder leaderboard entries. When Supabase is not configured or an account cannot be loaded, the app reports that state instead of inventing data.
 
-Android and website currently use separate identity/data systems (custom Android API + Neon versus Supabase). Their verified account balances and trip histories are **not yet unified**. The website hides Android-only progression until a secure read-only ledger bridge is implemented.
+Android and website retain their existing sign-in providers during the transition, but an explicit secure account-link bridge now connects a Supabase website subject to one canonical Android account. Linked website dashboards read only server-validated Android trips and ledger totals. Matching email addresses never merge accounts automatically; see [docs/UNIFIED_ACCOUNT_BRIDGE.md](docs/UNIFIED_ACCOUNT_BRIDGE.md).
 
 ## Platform responsibilities
 
@@ -22,9 +22,9 @@ Android and website currently use separate identity/data systems (custom Android
 | Mobility recognition | Android Activity Recognition | No |
 | Road matching | Backend Valhalla / OSM | No verified road-limit decision |
 | Safety-event corroboration | Server from persisted telemetry | Not available |
-| Confirmed XP and levels | Android server ledger | Not displayed |
-| Reward points | Android server ledger | Not displayed |
-| Leaderboard | Verified Android feed | Not connected |
+| Confirmed XP and levels | Android server ledger | Read-only when explicitly linked |
+| Reward points | Android server ledger | Read-only when explicitly linked |
+| Leaderboard | Verified Android feed | Not connected in current web release |
 | Reward redemption | Android integration boundary | Not available |
 
 ## Android journey flow
@@ -50,6 +50,10 @@ Interrupted journeys remain classified as interrupted and do not earn XP or rewa
 - Authenticated account data loaded from Supabase.
 - No local demo fallback, sample account, synthetic route or website XP calculation.
 - No PWA install prompt, offline app shell or video-verification feature.
+
+## Unified account transition
+
+See [docs/UNIFIED_ACCOUNT_BRIDGE.md](docs/UNIFIED_ACCOUNT_BRIDGE.md) for the identity/data contract, secure account-link flow, additive Neon migration, environment variables, acceptance matrix and rollback plan. Supabase remains the transitional website sign-in provider; Android/Neon remains authoritative for verified trips and rewards.
 
 ## Important safety rule
 
