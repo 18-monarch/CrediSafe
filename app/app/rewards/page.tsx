@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Fuel, LockKeyhole, TicketCheck, Zap } from "lucide-react";
+import { Award, CheckCircle2, Fuel, LockKeyhole, TicketCheck, Zap } from "lucide-react";
 import { formatDate } from "@/components/mvp/Formatters";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { LoadingState, PageHeader } from "@/components/mvp/UI";
