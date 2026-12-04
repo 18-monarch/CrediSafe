@@ -1,3 +1,4 @@
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "credisafe_android_session";
@@ -100,6 +101,30 @@ async function refreshLinkedSession(session: LinkedAndroidSession) {
   return refreshed;
 }
 
+function signedWebHeaders(
+  headersInit: HeadersInit | undefined,
+  session: LinkedAndroidSession,
+  method: string,
+  path: string,
+  body: unknown,
+) {
+  const headers = new Headers(headersInit);
+  headers.set("Authorization", `Bearer ${session.accessToken}`);
+  headers.set("X-CrediSafe-Web-Subject", session.supabaseUserId);
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const nonce = randomUUID();
+  const digest = createHash("sha256").update(JSON.stringify(body ?? {})).digest("hex");
+  const canonical = [method.toUpperCase(), path, session.supabaseUserId, timestamp, nonce, digest].join("\n");
+  const secret = process.env.CREDISAFE_WEB_LINK_SECRET ?? "";
+  if (secret.length < 32) throw new Error("The secure CrediSafe website/API bridge is not configured.");
+  const signature = createHmac("sha256", secret).update(canonical).digest("hex");
+  headers.set("X-CrediSafe-Web-Timestamp", timestamp);
+  headers.set("X-CrediSafe-Web-Nonce", nonce);
+  headers.set("X-CrediSafe-Web-Signature", signature);
+  if (body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  return headers;
+}
+
 export async function requestCrediSafeApi(
   supabaseUserId: string,
   path: string,
@@ -112,20 +137,19 @@ export async function requestCrediSafeApi(
     session = await refreshLinkedSession(session);
   }
 
-  const send = (token: string) => fetch(`${apiBaseUrl()}/v1${path}`, {
+  const method = (init.method ?? "GET").toUpperCase();
+  const body = init.body ? JSON.parse(String(init.body)) : {};
+  const fullPath = `/v1${path}`;
+  const send = (tokenSession: LinkedAndroidSession) => fetch(`${apiBaseUrl()}${fullPath}`, {
     ...init,
-    headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...(init.headers ?? {}),
-      Authorization: `Bearer ${token}`,
-    },
+    headers: signedWebHeaders(init.headers, tokenSession, method, fullPath, body),
     cache: "no-store",
   });
 
-  let response = await send(session.accessToken);
+  let response = await send(session);
   if (response.status === 401) {
     session = await refreshLinkedSession(session);
-    response = await send(session.accessToken);
+    response = await send(session);
   }
   return { linked: true, response };
 }
