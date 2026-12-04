@@ -33,24 +33,18 @@ export const defaultRewards: Reward[] = [
   },
 ];
 
-export const seededLeaderboard: LeaderboardEntry[] = [
-  { id: "seed-1", name: "Neha Shah", city: "Ahmedabad", totalXp: 2440, level: "Platinum", rank: 1 },
-  { id: "seed-2", name: "Arjun Verma", city: "Vadodara", totalXp: 2180, level: "Platinum", rank: 2 },
-  { id: "seed-3", name: "Riya Patel", city: "Gandhinagar", totalXp: 1940, level: "Gold", rank: 3 },
-  { id: "seed-4", name: "Dev Mehta", city: "Surat", totalXp: 1710, level: "Gold", rank: 4 },
-  { id: "seed-5", name: "Aanya Joshi", city: "Rajkot", totalXp: 1485, level: "Gold", rank: 5 },
-];
+export const seededLeaderboard: LeaderboardEntry[] = [];
 
 export function createDefaultSnapshot(): MvpSnapshot {
   const profile = {
     id: DEMO_USER_ID,
     fullName: "Mohit Chaudhari",
     city: "Vadodara",
-    totalXp: 825,
-    rewardPoints: 825,
-    level: levelFromXp(825),
-    currentStreak: 4,
-    bestStreak: 7,
+    totalXp: 0,
+    rewardPoints: 0,
+    level: levelFromXp(0),
+    currentStreak: 0,
+    bestStreak: 0,
     lastTripDate: null,
   } as const;
 
