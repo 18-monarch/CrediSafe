@@ -32,8 +32,8 @@ const workingNow = [
   },
   {
     icon: <LockKeyhole size={20} />,
-    title: "Separate account systems",
-    body: "Website Supabase accounts and Android/Neon accounts are not linked yet.",
+    title: "Explicit account connection",
+    body: "After signing in, connect the website account to the Android account that owns your verified journeys. Email matching alone never links accounts.",
   },
 ] as const;
 
@@ -107,13 +107,13 @@ export function MobileExperience() {
         <Reveal>
           <div className="mobile-section-kicker gold"><Fuel size={16} /> Useful value</div>
           <h2>Rewards must be earned and verifiable.</h2>
-          <p>Confirmed Android journeys may earn points in the server ledger. The website does not display placeholder vouchers or redeemable balances; partner redemption and cross-platform account linking are not available here.</p>
+          <p>Confirmed Android journeys may earn points in the server ledger. After connecting accounts, the website can display the verified balance. Fuel cashback, FASTag and partner redemption still require contracted provider integrations.</p>
         </Reveal>
         <Reveal delay={0.08} className="mobile-reward-card">
           <div className="mobile-reward-head">
             <span><Fuel size={20} /></span>
             <div><small>Reward availability</small><strong>Android verified ledger</strong></div>
-            <b>Not linked</b>
+            <b>Link required</b>
           </div>
           <div className="mobile-reward-meta"><span>No sample voucher catalogue</span><strong>No web redemption</strong></div>
         </Reveal>
@@ -123,7 +123,7 @@ export function MobileExperience() {
         <Reveal>
           <div className="mobile-section-kicker"><Database size={16} /> Product capabilities</div>
           <h2>Built around real records.</h2>
-          <p>The website manages a separate Supabase profile and vehicle account. Its optional browser GPS route summary is session-only; Android remains the source of truth for verified journeys and progress.</p>
+          <p>The website retains its own Supabase sign-in and profile. Users can explicitly connect an existing Android account from Account connection; Android remains the source of truth for validated journeys, XP and rewards. Browser GPS is session-only.</p>
         </Reveal>
         <div className="mobile-working-grid">
           {workingNow.map((item, index) => (
