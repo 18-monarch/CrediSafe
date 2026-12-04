@@ -30,8 +30,7 @@ export function serializeVehicle(row: any): Vehicle {
 
 export function serializeTrip(row: any): Trip {
   const metadata = row.metadata && typeof row.metadata === "object" ? row.metadata : {};
-  const xpEarned = Number(row.xp_earned ?? 0);
-  const rewardPointsEarned = Number(metadata.rewardPointsEarned ?? (row.mode === "gps" ? Math.floor(xpEarned / 2) : 0));
+  const storedXpEarned = Number(row.xp_earned ?? 0);
   const xpBreakdown = metadata.xpBreakdown ?? {
     version: "legacy",
     eligible: xpEarned > 0,
@@ -42,6 +41,17 @@ export function serializeTrip(row: any): Trip {
     items: [{ code: "safety", label: "Legacy XP award", points: xpEarned, detail: "This trip was recorded before XP Engine v2." }],
     note: "Legacy trip retained for compatibility.",
   };
+  const previewOnly =
+    metadata.accountAwardStatus === "PREVIEW_ONLY" ||
+    metadata.accountAwardStatus === "LEGACY_UNVERIFIED_PREVIEW" ||
+    String(xpBreakdown.version ?? "").startsWith("WEB_GPS_PREVIEW_") ||
+    String(xpBreakdown.version ?? "") === "XP_RULESET_V1";
+  const xpEarned = previewOnly
+    ? Math.max(0, Number(xpBreakdown.total ?? 0))
+    : storedXpEarned;
+  const rewardPointsEarned = previewOnly
+    ? 0
+    : Number(metadata.rewardPointsEarned ?? 0);
 
   return {
     id: row.id,
