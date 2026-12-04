@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { calculateGpsTrip, resolveStreak } from "@/lib/mvp/scoring";
+import { calculateGpsTrip } from "@/lib/mvp/scoring";
 import { requireUser } from "@/lib/server/auth";
 import { apiError, apiSuccess } from "@/lib/server/http";
 
@@ -26,22 +26,14 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) return apiError("Invalid GPS trip payload", 422, parsed.error.flatten());
 
-  const { data: profile, error: profileError } = await auth.supabase
-    .from("profiles")
-    .select("current_streak,last_trip_date")
-    .eq("id", auth.user.id)
-    .single();
-  if (profileError) return apiError("Could not load XP streak state", 500, profileError.message);
-
-  const streak = resolveStreak(profile.last_trip_date, Number(profile.current_streak ?? 0), parsed.data.endedAt);
   const result = calculateGpsTrip({
     mode: "gps",
     vehicleId: parsed.data.vehicleId,
     startedAt: parsed.data.startedAt,
     endedAt: parsed.data.endedAt,
     points: parsed.data.points,
-    streakDays: streak.streakDays,
-    firstTripOfDay: streak.firstTripOfDay,
+    streakDays: 1,
+    firstTripOfDay: false,
   });
 
   const { data: tripId, error } = await auth.supabase.rpc("record_trip_result", {
@@ -61,10 +53,9 @@ export async function POST(request: Request) {
     p_events: result.events,
     p_metadata: {
       pointCount: parsed.data.points.length,
-      speedLimitKmh: 60,
       xpVersion: result.xpBreakdown.version,
       xpBreakdown: result.xpBreakdown,
-      rewardPointsEarned: result.rewardPointsEarned,
+      rewardPointsEarned: 0,
     },
   });
 
