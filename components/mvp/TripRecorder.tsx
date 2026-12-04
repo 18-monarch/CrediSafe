@@ -276,7 +276,7 @@ export function TripRecorder() {
               <h2>{result.mode === "gps" ? "Browser journey saved." : "Simulation preview completed."}</h2>
               <p>{result.mode === "gps" ? "Distance and route quality were recorded. Browser GPS cannot verify phone sensors, road context or driving behaviour, so no XP, streak or reward points are credited." : "This demonstration explains the Android XP calculation. It does not change your account progression, leaderboard or reward balance."}</p>
               <div className="mvp-result-stats">
-                <div><strong>{result.xpEarned}</strong><span>{result.mode === "simulation" ? "Estimated XP · not credited" : "Confirmed XP"}</span></div>
+                <div><strong>{result.xpEarned}</strong><span>{result.mode === "simulation" ? "Estimated XP · not credited" : "Verified XP · not issued"}</span></div>
                 <div><strong>0</strong><span>Confirmed reward points</span></div>
                 <div><strong>{result.distanceKm.toFixed(1)} km</strong><span>Recorded distance</span></div>
               </div>
