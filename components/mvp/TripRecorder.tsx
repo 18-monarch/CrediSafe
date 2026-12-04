@@ -17,7 +17,7 @@ const demoSteps = [
   "Safety analysed",
   "XP calculation explained",
   "Reward eligibility checked",
-  "Leaderboard recalculated",
+  "Preview saved · no XP credited",
 ];
 
 export function TripRecorder() {
@@ -194,7 +194,7 @@ export function TripRecorder() {
           <div className="mvp-simulation-panel">
             <span className="mvp-panel-kicker"><Zap size={16} /> Reliable team demo</span>
             <h2>Prove the complete product loop in seconds.</h2>
-            <p>The trip is clearly labelled as simulated. It previews score and lifetime XP, but does not create spendable reward points.</p>
+            <p>This is a presentation-only scenario using the Android XP_RULESET_V1 preview formula. It does not update account XP, streaks, rankings or redeemable rewards.</p>
             <div className="mvp-simulation-presets">
               <button disabled={busy || demoStep >= 0} onClick={() => runSimulation("safe_city")}>
                 <ShieldPreset icon={<CheckCircle2 />} title="Safe city trip" detail="8.4 km · 97 score · XP explained" />
@@ -236,7 +236,7 @@ export function TripRecorder() {
             {!recording ? (
               <button className="mvp-button primary large" disabled={busy || !gpsSupported} onClick={startGps}><Play size={18} /> Start live trip</button>
             ) : (
-              <button className="mvp-button danger large" disabled={busy} onClick={stopGps}><Square size={18} /> Stop and calculate score</button>
+              <button className="mvp-button danger large" disabled={busy} onClick={stopGps}><Square size={18} /> Stop and save preview</button>
             )}
           </div>
         )}
@@ -269,16 +269,16 @@ export function TripRecorder() {
           <motion.div className="mvp-result-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div className="mvp-result-dialog" initial={{ opacity: 0, scale: .94, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .96 }}>
               <button className="mvp-result-close" onClick={() => { setResult(null); setDemoStep(-1); }}>×</button>
-              <span className="mvp-panel-kicker"><CheckCircle2 size={16} /> Trip complete</span>
-              {result.xpBreakdown.version === "WEB_GPS_PREVIEW_V3"
-                ? <div className="mvp-inline-error"><AlertTriangle size={18} /><span>GPS-only preview · Safety not verified</span></div>
-                : <ScoreRing score={result.safetyScore} size={142} />}
-              <h2>{result.mode === "gps" ? "Browser journey saved." : "Demo journey completed."}</h2>
-              <p>{result.mode === "gps" ? "Your route metrics were recorded, but browser GPS cannot verify driving behaviour or award confirmed XP." : "The simulation illustrates how progress and rewards could work."}</p>
+              <span className="mvp-panel-kicker"><CheckCircle2 size={16} /> {result.mode === "gps" ? "Browser journey saved" : "Simulation preview complete"}</span>
+              {result.xpBreakdown.version.startsWith("WEB_GPS_PREVIEW_")
+                ? <div className="mvp-inline-error"><AlertTriangle size={18} /><span>GPS-only preview · no verified safety score or XP</span></div>
+                : <><ScoreRing score={result.safetyScore} size={142} /><p className="mvp-muted">Illustrative simulation score only · not a verified driving assessment</p></>}
+              <h2>{result.mode === "gps" ? "Browser journey saved." : "Simulation preview completed."}</h2>
+              <p>{result.mode === "gps" ? "Distance and route quality were recorded. Browser GPS cannot verify phone sensors, road context or driving behaviour, so no XP, streak or reward points are credited." : "This demonstration explains the Android XP calculation. It does not change your account progression, leaderboard or reward balance."}</p>
               <div className="mvp-result-stats">
-                <div><strong>+{result.xpEarned}</strong><span>Lifetime XP</span></div>
-                <div><strong>+{result.rewardPointsEarned}</strong><span>Reward points</span></div>
-                <div><strong>{result.distanceKm.toFixed(1)} km</strong><span>Distance</span></div>
+                <div><strong>{result.xpEarned}</strong><span>{result.mode === "simulation" ? "Estimated XP · not credited" : "Confirmed XP"}</span></div>
+                <div><strong>0</strong><span>Confirmed reward points</span></div>
+                <div><strong>{result.distanceKm.toFixed(1)} km</strong><span>Recorded distance</span></div>
               </div>
               <XpBreakdownCard trip={result} />
               <button className="mvp-button primary large" onClick={() => { setResult(null); setDemoStep(-1); }}>Continue to dashboard</button>
