@@ -28,7 +28,7 @@ export async function PATCH(request: Request) {
     if (linked.linked && linked.response) {
       const body = await linked.response.json().catch(() => ({}));
       if (!linked.response.ok) return apiError(body?.error?.message ?? "Could not update profile", linked.response.status);
-      return apiSuccess({ id: body.id, fullName: body.fullName, city: body.city });
+      return apiSuccess({ id: auth.user.id, fullName: body.fullName, city: body.city });
     }
   } catch (error) {
     return apiError(error instanceof Error ? error.message : "Could not update profile", 503);
