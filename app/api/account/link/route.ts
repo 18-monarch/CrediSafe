@@ -2,7 +2,7 @@ import { createHash, createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
-import { clearLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
+import { clearLinkedAndroidSession, revokeLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ function signature(secret: string, subject: string, timestamp: string, nonce: st
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  if (!origin || origin !== new URL(request.url).origin) {
     return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
   }
 
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         deviceId,
         email: parsed.data.email,
         password: parsed.data.password,
-        name: parsed.data.displayName || profileResult.data.full_name || auth.user.email?.split("@")[0] || "CrediSafe Driver",
+        name: parsed.data.displayName?.trim() || undefined,
       }),
       cache: "no-store",
     });
@@ -138,7 +138,16 @@ export async function POST(request: Request) {
   }
 }
 
-export async function DELETE() {
-  await clearLinkedAndroidSession();
+export async function DELETE(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
+  }
+  const auth = await requireUser();
+  if (auth.user) {
+    await revokeLinkedAndroidSession(auth.user.id).catch(() => clearLinkedAndroidSession());
+  } else {
+    await clearLinkedAndroidSession();
+  }
   return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
 }
