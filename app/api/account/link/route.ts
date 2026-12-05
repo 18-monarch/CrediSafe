@@ -3,7 +3,7 @@ import { createWebLinkSignature } from "@/lib/server/webBridgeSignature";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
-import { clearLinkedAndroidSession, revokeLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
+import { clearLinkedAndroidSession, readLinkedAndroidSession, revokeLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +23,21 @@ function apiBaseUrl() {
   return value;
 }
 
+
+export async function GET() {
+  const auth = await requireUser();
+  if (auth.error || !auth.user) {
+    return NextResponse.json({ error: auth.error ?? "Authentication required." }, { status: auth.status });
+  }
+
+  // This reads only the signed, httpOnly bridge cookie. It does not claim that
+  // the Android API is reachable; /api/mvp is responsible for live sync status.
+  const session = await readLinkedAndroidSession(auth.user.id);
+  return NextResponse.json(
+    { linked: Boolean(session) },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
