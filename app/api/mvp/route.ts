@@ -30,6 +30,8 @@ export async function GET() {
         vehicles: body.vehicles ?? [],
         trips: body.trips ?? [],
         verifiedProgress: body.verifiedProgress,
+        androidApp: body.androidApp ?? null,
+        syncedAt: body.checkedAt ?? new Date().toISOString(),
         backendMode: "credisafe",
       };
       return apiSuccess(snapshot);
