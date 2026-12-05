@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Award, CarFront, History, Link2, Route, ShieldCheck, Trophy } from "lucide-react";
+import { Award, CarFront, History, Link2, Route, ShieldCheck, Trophy, Smartphone, RefreshCw } from "lucide-react";
 import { formatDate, formatDuration } from "@/components/mvp/Formatters";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { LoadingState, MetricCard, PageHeader } from "@/components/mvp/UI";
 
 export default function DashboardPage() {
-  const { snapshot, ready } = useMvp();
+  const { snapshot, ready, refresh, busy } = useMvp();
   if (!ready) return <LoadingState />;
 
   const unified = snapshot.backendMode === "credisafe";
@@ -30,6 +30,43 @@ export default function DashboardPage() {
         <MetricCard label={unified ? "Verified journeys" : "Saved vehicles"} value={unified ? String(progress?.verifiedTripCount ?? 0) : String(snapshot.vehicles.length)} detail={unified ? "Server-validated Android trips" : "Website profile records"} icon={<Route size={22} />} tone="blue" />
         <MetricCard label={unified ? "Confirmed lifetime XP" : "Android progress"} value={unified ? (progress?.totalXp ?? 0).toLocaleString() : "Not linked"} detail={unified ? `Level ${progress?.currentLevel ?? 1} · authoritative ledger` : "Link your Android account"} icon={<Trophy size={22} />} />
         <MetricCard label={unified ? "Reward points" : "Verified driving"} value={unified ? (progress?.rewardPoints ?? 0).toLocaleString() : "Unavailable"} detail={unified ? "Server-confirmed balance" : "No unlinked balance is displayed"} icon={<Award size={22} />} />
+      </section>
+
+      <section className="mvp-panel" aria-labelledby="connection-status-heading">
+        <div className="mvp-panel-title">
+          <div>
+            <span>Android and backend connection</span>
+            <h3 id="connection-status-heading">Unified account status</h3>
+          </div>
+          <Smartphone size={22} />
+        </div>
+        <div className="mvp-trip-summary">
+          <div>
+            <strong>{unified ? "Linked" : snapshot.backendMode === "unavailable" ? "Unknown" : "Not linked"}</strong>
+            <span>Android account</span>
+          </div>
+          <div>
+            <strong>{unified ? "Reachable" : snapshot.backendMode === "unavailable" ? "Unavailable" : "Not checked"}</strong>
+            <span>CrediSafe backend</span>
+          </div>
+          <div>
+            <strong>{snapshot.androidApp?.versionName ?? "Not reported"}</strong>
+            <span>Last reported Android version</span>
+          </div>
+          <div>
+            <strong>{snapshot.androidApp?.lastSeenAt ? new Date(snapshot.androidApp.lastSeenAt).toLocaleString() : "Waiting for app check-in"}</strong>
+            <span>Last Android check-in</span>
+          </div>
+        </div>
+        <div className="mvp-button-row">
+          <span className="mvp-muted">Website last synced: {snapshot.syncedAt ? new Date(snapshot.syncedAt).toLocaleString() : "Not available"}</span>
+          <button className="mvp-button secondary" onClick={() => refresh().catch(() => undefined)} disabled={busy}>
+            <RefreshCw size={16} /> {busy ? "Checking…" : "Refresh status"}
+          </button>
+        </div>
+        {!snapshot.androidApp && unified && (
+          <p className="mvp-form-note">The Android app version appears after a supported app opens and checks in. Older app versions may not report this information yet.</p>
+        )}
       </section>
 
       <section className="mvp-dashboard-grid">
