@@ -18,6 +18,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MvpProvider, useMvp } from "./MvpProvider";
+import { LoadingState } from "./UI";
 
 function formatConnectionTime(value?: string | null) {
   if (!value) return "Not reported";
@@ -53,7 +54,7 @@ function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { snapshot, message, clearMessage } = useMvp();
+  const { snapshot, message, clearMessage, ready, refresh, refreshing } = useMvp();
   // The protected /app route already verifies the website session in proxy.ts.
   // An Android API outage must not block the authenticated website companion.
   const connected = snapshot.backendMode !== "unconfigured";
@@ -132,12 +133,13 @@ function Shell({ children }: { children: ReactNode }) {
         {message && (
           <div className={`mvp-notice ${backendUnavailable ? "warning" : ""}`} role="status">
             <span>{message}</span>
+            {backendUnavailable && <button onClick={() => refresh().catch(() => undefined)} disabled={refreshing}>{refreshing ? "Retrying…" : "Retry"}</button>}
             <button onClick={clearMessage}>Dismiss</button>
           </div>
         )}
 
         <main className="mvp-content">
-          {connected ? children : (
+          {!ready ? <LoadingState label="Preparing your account…" /> : connected ? children : (
             <section className="mvp-panel">
               <span className="mvp-eyebrow">Account connection required</span>
               <h1>Live account data is unavailable.</h1>
