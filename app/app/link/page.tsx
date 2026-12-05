@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Link2, ShieldCheck, Smartphone, Server } from "lucide-react";
+import { Link2, ShieldCheck } from "lucide-react";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { PageHeader } from "@/components/mvp/UI";
 
