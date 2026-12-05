@@ -74,7 +74,7 @@
 .mvp-driver-pill small { color:var(--mvp-muted); font-size:10px; }
 .mvp-icon-button { width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--mvp-line); border-radius:13px; background:white; color:var(--mvp-text); }
 
-.mvp-notice { position:fixed; z-index:110; right:24px; top:94px; max-width:420px; display:flex; align-items:center; gap:18px; padding:13px 15px; border:1px solid rgba(21,146,76,.2); border-radius:14px; color:#0c6b34; background:#eefaf2; box-shadow:0 18px 46px rgba(19,44,29,.12); font-size:12px; font-weight:650; }
+.mvp-notice { position:relative; z-index:2; width:calc(100% - clamp(56px,8vw,128px)); max-width:none; display:flex; align-items:center; gap:18px; margin:14px auto -20px; padding:13px 15px; border:1px solid rgba(21,146,76,.2); border-radius:14px; color:#0c6b34; background:#eefaf2; box-shadow:0 12px 30px rgba(19,44,29,.08); font-size:12px; font-weight:650; }
 .mvp-notice button { margin-left:auto; border:0; color:inherit; background:transparent; text-decoration:underline; }
 
 .mvp-content { width:min(1480px,100%); margin:0 auto; padding:clamp(42px,5vw,76px) clamp(28px,4vw,64px) 100px; }
@@ -301,7 +301,7 @@
   .mvp-vehicle-list > div { grid-template-columns:auto 1fr; }
   .mvp-vehicle-list .mvp-verification, .mvp-vehicle-list > div > b { grid-column:2; width:max-content; }
   .mvp-reset-panel { align-items:flex-start; flex-direction:column; }
-  .mvp-notice { left:14px; right:14px; top:84px; }
+  .mvp-notice { width:calc(100% - 28px); margin:12px auto -18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
