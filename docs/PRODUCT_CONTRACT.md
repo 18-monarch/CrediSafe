@@ -8,9 +8,9 @@ This contract defines the boundary between the native Android application and th
 
 The Android application records GPS, accelerometer, gyroscope, orientation and mobility evidence. It persists journeys locally, uploads telemetry and receives an authoritative server decision. Only a server-validated Android journey can change confirmed XP, levels, streaks, leaderboard position or spendable reward points.
 
-**The website is an account and evidence companion.**
+**The website is an account and evidence companion with an explicit link to the canonical Android account.**
 
-The website manages a separate Supabase profile, user-entered vehicle details and in-session browser GPS route measurements. A browser GPS capture contains location measurements only. It is not a verified driving assessment and does not generate a safety score, XP, rewards or streaks.
+Website sign-in remains on Supabase Auth during this transition. A user can explicitly authenticate and consent to link that identity to one Android account. When linked, the website reads verified trips, confirmed XP, levels and reward points from the Android API + Neon; the browser cannot write those values. Unlinked website users continue to see only their own Supabase profile and user-entered vehicle records. Browser GPS remains a session-only route preview; it is not a verified driving assessment and cannot create a safety score, XP, rewards or streaks.
 
 The website contains no local sample account, sample vehicle, simulation generator, fake reward catalogue, synthetic progress, or placeholder leaderboard entries.
 
@@ -22,7 +22,7 @@ The numeric level formula is:
 
 `XP required for Level L = round(100 × (L - 1)^1.5)`
 
-The website does not calculate or display XP previews or Android levels because its Supabase identity is not linked to the Android/Neon identity.
+The website does not calculate XP or levels. For an explicitly linked account, it displays the server-confirmed Android/Neon level and progression read-only. For unlinked accounts, it does not infer or copy Android progress.
 
 ## Authority rules
 
@@ -42,7 +42,7 @@ Browser GPS route data must never update account lifetime XP, reward balance, st
 - Vehicle records must come from that user's Supabase rows. User-entered details are not official vehicle verification.
 - Website route history includes previously stored browser GPS captures only; old simulation rows are excluded.
 - When Supabase is unconfigured or an account cannot be loaded, show an explicit unavailable state. Never substitute local demo data.
-- The website does not read or display the unlinked Android XP/reward ledger.
+- The website reads the canonical Android XP/reward ledger only after explicit account linking; it never imports or writes ledger entries.
 - Website voucher issuance is disabled. The web claim endpoint must not call the legacy Supabase voucher RPC.
 
 ## Identity and data boundaries
@@ -51,9 +51,10 @@ Browser GPS route data must never update account lifetime XP, reward balance, st
 - Website uses Supabase Auth and Supabase profile IDs.
 - These IDs are not interchangeable.
 - Do not merge accounts based on matching email text alone.
-- A unified account requires explicit account linking, verified ownership, a shared user mapping and a single server-authoritative XP/reward ledger.
+- The explicit account-link bridge binds one authenticated Supabase subject to one Android user with replay-resistant signed requests and consent.
+- Linked website views read the Android server's validated trips and ledgers; no trip or reward rows are copied and no XP is re-awarded.
 
-Until that integration exists, web and Android histories and balances remain separate.
+Until a user links the two accounts, their histories and balances remain separate.
 
 ## Reliability and privacy
 
@@ -71,6 +72,13 @@ A release is not considered production-ready until:
 2. Android debug build succeeds.
 3. User isolation and process-death recovery tests pass.
 4. XP/reward ledger idempotency and reconciliation tests pass.
-5. Web database policies and reviewed migrations are verified against the deployed Supabase project.
+5. Web database policies and reviewed migrations are verified against the deployed Supabase project (completed on 2026-12-05).
 6. Android is tested on physical phones across supported vendors.
-7. GPS, sensor and mobility decisions are validated against independently labelled real-world journeys.
+7. GPS, sensor and mobility decisions are calibrated against independently labelled real-world journeys.
+
+
+## Current rollout release
+
+As of 2026-12-05, Beta 4.4 (versionCode 32) records a distinct fused GPS-fix timestamp. The server's `GPS_METRICS_RULESET_V1` derives reward-bearing distance and evidence-covered duration from persisted GPS fixes; these values replace client trip summaries before XP eligibility is evaluated. Beta 4.3 trips lack that timestamp and must be re-recorded after upgrade.
+
+The website account-link bridge and Supabase least-privilege contract are implemented; the reviewed Supabase migrations have been applied to production. Production acceptance is still pending a real device journey through Render/Neon/website and a successful Owner MFA/AAL2 admin session. A checksum proves payload integrity, not physical sensor authenticity; device attestation and independent real-world calibration remain separate gates.
