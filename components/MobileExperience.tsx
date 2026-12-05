@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   Database,
+  Download,
   Fuel,
   Gauge,
   LockKeyhole,
@@ -58,6 +59,8 @@ export function MobileExperience() {
           </Reveal>
           <Reveal delay={0.12} className="mobile-hero-actions">
             <a href="/app/dashboard" className="mobile-primary-action">Open CrediSafe <ArrowRight size={17} /></a>
+          <a href="/download/android" className="mobile-download-link" aria-label="Download CrediSafe Android Beta 4.4"><Download size={16} /> Download Android Beta 4.4 <ArrowRight size={15} /></a>
+            <a href="/download/android" className="mobile-download-link" aria-label="Download CrediSafe Android Beta 4.4"><Download size={16} /> Download Android Beta 4.4 <ArrowRight size={15} /></a>
             <a href="#mobile-proof" className="mobile-text-link">See how it works <ArrowRight size={15} /></a>
           </Reveal>
           <Reveal delay={0.16} className="mobile-proof-strip">
