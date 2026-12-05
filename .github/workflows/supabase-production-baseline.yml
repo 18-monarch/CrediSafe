@@ -81,7 +81,7 @@ jobs:
                 SELECT 1
                 FROM auth.users u
                 LEFT JOIN public.profiles p ON p.id = u.id
-                WHERE p.id = u.id AND u.id IS NOT NULL AND p.id IS NULL
+                WHERE p.id IS NULL
               )
               AND NOT EXISTS (
                 SELECT 1
