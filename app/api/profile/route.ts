@@ -38,7 +38,7 @@ export async function PATCH(request: Request) {
     .from("profiles")
     .update({ full_name: parsed.data.fullName, city: parsed.data.city })
     .eq("id", auth.user.id)
-    .select("*")
+    .select("id,full_name,city")
     .single();
 
   if (error || !data) return apiError("Could not update profile", 500, error?.message);
