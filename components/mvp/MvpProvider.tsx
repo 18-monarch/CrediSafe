@@ -32,6 +32,7 @@ interface MvpContextValue {
   snapshot: MvpSnapshot;
   ready: boolean;
   busy: boolean;
+  refreshing: boolean;
   message: string | null;
   refresh: () => Promise<void>;
   completeGpsTrip: (payload: {
@@ -51,14 +52,17 @@ export function MvpProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<MvpSnapshot>(() => emptySnapshot("unconfigured"));
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const configured = isSupabaseConfigured();
 
   const refresh = useCallback(async () => {
+    setRefreshing(true);
     if (!configured) {
       setSnapshot(emptySnapshot("unconfigured"));
       setMessage("Supabase is not configured. Local demo data has been removed.");
       setReady(true);
+      setRefreshing(false);
       return;
     }
 
@@ -96,6 +100,8 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       setReady(true);
       setMessage(error instanceof Error ? error.message : "CrediSafe account data is temporarily unavailable.");
       throw error;
+    } finally {
+      setRefreshing(false);
     }
   }, [configured]);
 
@@ -192,6 +198,7 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       snapshot,
       ready,
       busy,
+      refreshing,
       message,
       refresh,
       completeGpsTrip,
@@ -199,7 +206,7 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       updateProfile,
       clearMessage: () => setMessage(null),
     }),
-    [snapshot, ready, busy, message, refresh, completeGpsTrip, addVehicle, updateProfile],
+    [snapshot, ready, busy, refreshing, message, refresh, completeGpsTrip, addVehicle, updateProfile],
   );
 
   return <MvpContext.Provider value={value}>{children}</MvpContext.Provider>;
