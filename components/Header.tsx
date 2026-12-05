@@ -34,10 +34,10 @@ export function Header() {
       <a
         href={isIOS ? "/ios" : ANDROID_DOWNLOAD_URL}
         className="primary-button compact header-app-link"
-        aria-label={isIOS ? "Open CrediSafe iPhone web companion" : "View and download CrediSafe Android Beta 4.4"}
+        aria-label={isIOS ? "Open CrediSafe iPhone web companion" : "View and download CrediSafe Android Beta 4.5"}
       >
-        <span className="header-desktop-label">{isIOS ? "Use on iPhone" : "Download Beta 4.4"}</span>
-        <span className="header-mobile-label">{isIOS ? "Web App" : "Get Beta 4.4"}</span>
+        <span className="header-desktop-label">{isIOS ? "Use on iPhone" : "Download Beta 4.5"}</span>
+        <span className="header-mobile-label">{isIOS ? "Web App" : "Get Beta 4.5"}</span>
       </a>
     </header>
   );
