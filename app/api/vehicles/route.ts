@@ -53,7 +53,6 @@ export async function POST(request: Request) {
       make_model: parsed.data.makeModel,
       vehicle_type: parsed.data.vehicleType,
       is_primary: parsed.data.isPrimary,
-      verification_status: "pending",
     })
     .select("*")
     .single();
