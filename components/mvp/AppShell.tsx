@@ -19,6 +19,18 @@ import { useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MvpProvider, useMvp } from "./MvpProvider";
 
+function formatConnectionTime(value?: string | null) {
+  if (!value) return "Not reported";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not reported";
+  return new Intl.DateTimeFormat(undefined, {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 const nav = [
   { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/app/trip", label: "Record a route", icon: Gauge },
@@ -81,8 +93,16 @@ function Shell({ children }: { children: ReactNode }) {
           <div className="mvp-mode-card">
             <span className={`mvp-status-dot ${unified ? "live" : "demo"}`} />
             <div>
-              <strong>{unified ? "Android account linked" : connected ? "Website account only" : "Account data unavailable"}</strong>
-              <small>{unified ? "Verified progress synced from API" : connected ? "Link Android for verified progress" : "No local demo fallback"}</small>
+              <strong>{unified ? "Android account linked" : snapshot.backendMode === "unavailable" ? "Backend not reachable" : connected ? "Website account only" : "Account data unavailable"}</strong>
+              <small>{unified
+                ? snapshot.androidApp
+                  ? `Android ${snapshot.androidApp.versionName} · last check-in ${formatConnectionTime(snapshot.androidApp.lastSeenAt)}`
+                  : "Backend verified · Android version not reported yet"
+                : snapshot.backendMode === "unavailable"
+                  ? "Android link status is unknown until the API responds"
+                  : connected
+                    ? "Link Android to view verified progress"
+                    : "No local demo fallback"}</small>
             </div>
           </div>
           <button className="mvp-nav-action" onClick={signOut}><LogOut size={18} /> Sign out</button>

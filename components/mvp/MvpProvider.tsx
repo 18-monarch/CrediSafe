@@ -61,15 +61,28 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const response = await fetch("/api/mvp", { cache: "no-store" });
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok || !body.data) {
-      throw new Error(body.error ?? "Could not load your CrediSafe account data.");
-    }
+    try {
+      const response = await fetch("/api/mvp", { cache: "no-store" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || !body.data) {
+        throw new Error(body.error ?? "Could not load your CrediSafe account data.");
+      }
 
-    setSnapshot(body.data as MvpSnapshot);
-    setReady(true);
-    setMessage(null);
+      setSnapshot(body.data as MvpSnapshot);
+      setReady(true);
+      setMessage(null);
+    } catch (error) {
+      // Do not keep a stale green "backend reachable" state after a failed refresh.
+      // Preserve the website profile, but clear server-confirmed Android progress
+      // until the API is reachable again.
+      setSnapshot(current => ({
+        ...emptySnapshot("unavailable"),
+        profile: current.profile,
+      }));
+      setReady(true);
+      setMessage(error instanceof Error ? error.message : "CrediSafe account data is temporarily unavailable.");
+      throw error;
+    }
   }, [configured]);
 
   useEffect(() => {
