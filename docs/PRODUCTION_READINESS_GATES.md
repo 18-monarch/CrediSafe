@@ -22,9 +22,9 @@ There is no official FASTag, fuel-cashback, insurance, government vehicle-regist
 ## Release gates
 
 ### 1. Source and CI integrity
-- [ ] Website and Android repositories are on the intended main commits.
-- [ ] Required tests, static checks, dependency audits and Android build pass on exact release commits.
-- [ ] API contract, scoring ruleset version and Android release version are documented together.
+- [x] Website and Android repositories are on the intended main commits: website `72dfe8aa` and Android `459692e9`.
+- [x] Website CI and Android CI, backend tests/typecheck, dependency audits and Android debug build pass on the merged release commits.
+- [x] API contract, `GPS_METRICS_RULESET_V1`, `SAFETY_RULESET_V2_PILOT`, `XP_RULESET_V1`, and Android Beta 4.4 are documented together.
 - [ ] No unreviewed local-only configuration or secret is required to reproduce production.
 
 ### 2. Website identity and account linking
@@ -39,8 +39,8 @@ There is no official FASTag, fuel-cashback, insurance, government vehicle-regist
 ### 3. Android trip and telemetry pipeline
 - [ ] A real supported Android device records GPS and motion evidence with permissions granted.
 - [ ] Trip creation, telemetry upload, checksum/size/sample validation, event upload and completion succeed.
-- [ ] Backend validation uses stored evidence and published rules, not caller-supplied final XP.
-- [ ] Invalid, incomplete, replayed, suspicious and duplicate submissions fail or enter review as designed.
+- [x] Backend validation calculates distance/duration from persisted timestamped GPS fixes and uses server-side scoring; client-reported distance/duration do not determine XP.
+- [x] Code-level checks reject missing GPS-fix timestamps, impossible segments, long coverage gaps, timestamp conflicts/regressions and insufficient evidence; device authenticity still requires separate validation.
 - [ ] Trip completion retry is idempotent and cannot issue duplicate XP/reward-ledger entries.
 - [ ] Rejected/ineligible journeys do not award progression.
 
@@ -52,31 +52,31 @@ There is no official FASTag, fuel-cashback, insurance, government vehicle-regist
 - [ ] API outage, expired Android session and link revocation fail closed without stale/fallback data.
 
 ### 5. Supabase security and schema control
-- [ ] Auth users and profiles are reconciled without deleting/recreating Auth users.
-- [ ] Authenticated users cannot update XP, reward balances, level, streaks or vehicle-verification state.
-- [ ] Anonymous access to application tables is revoked; RLS policies remain correctly scoped.
-- [ ] Legacy Supabase trip/reward RPCs cannot mint XP or vouchers.
-- [ ] Function search paths are pinned; SECURITY DEFINER functions are not exposed as public RPCs.
-- [ ] Signup, profile edit and vehicle creation are retested after permission changes.
-- [ ] Historical SQL migration versions are reconciled before using Supabase CLI schema deployment.
+- [x] Existing Supabase Auth users and profiles were reconciled without deleting or recreating accounts.
+- [x] Verified in production: authenticated users cannot update XP/reward/level/streak fields or vehicle verification state.
+- [x] Verified in production: anonymous core-table reads are revoked and RLS remains enabled.
+- [x] Verified in production: legacy trip-award and reward-claim RPCs are not executable by `anon` or `authenticated`.
+- [x] Legacy XP/reward RPCs are replaced with non-awarding SECURITY INVOKER functions and their execute privileges are revoked.
+- [ ] New signup, profile edit and vehicle creation are still awaiting a real authenticated browser acceptance test after permission changes.
+- [x] Supabase migration baseline is reconciled to the repository's six exact versions.
 
-**Known baseline note (2026-12-05):** Supabase migration inventory returned no applied versions while the live database already contains the application schema. The repository contains historical migration files, and the later website-alignment migration is not reflected in live policies/privileges. Do not blindly replay historical migrations. Establish and record the live-schema baseline before enabling CLI migration automation.
+**Supabase production repair (2026-12-05):** The live schema was verified before restoring migration history. Applied versions are `202606210001`, `202606250002`, `202606250003`, `202610260001`, `202612040001`, and `202612050001`. The three forward migrations are applied; production privilege checks confirmed anonymous reads and client-side XP/reward writes are disabled. Profile/Auth row counts were 1/1, with no orphan Auth user. No trips, XP transactions or reward claims existed at audit time.
 
 ### 6. Admin Control Center
-- [ ] Actual Owner sign-in reaches AAL2 with MFA.
-- [ ] Backend confirms that same user has an active Neon admin-membership record.
+- [ ] Actual Owner sign-in reaches AAL2 with MFA (an active OWNER membership exists; MFA enrollment and AAL2 acceptance remain untested).
+- [x] Neon contains one active OWNER membership; real in-browser role enforcement still needs acceptance.
 - [ ] Each role can access only its intended actions.
 - [ ] Mutations require reason and operation ID, are idempotent and write immutable audit events.
 - [ ] Session revocation, suspension, XP-adjustment limits, config allow-list and last-owner protection are tested.
 - [ ] Legacy bridge endpoints are verified or removed; no unverified endpoint is treated as healthy.
 
 ### 7. Production operations
-- [ ] Render health-check path is configured and probes application readiness.
+- [ ] Render health-check path is configured: the service currently has no healthCheckPath, although `/health` is implemented.
 - [ ] Cold start, database outage, API timeout and dependency failure are observable and fail safely.
 - [ ] Logs never contain passwords, tokens, full GPS traces or unnecessary personal data.
 - [ ] Backups and restore procedure are tested, not merely configured.
 - [ ] Error-rate, latency, database saturation and deploy-failure alerts are enabled.
-- [ ] Current plan limits and single-instance availability risks are understood before inviting real users.
+- [x] Current availability constraint is documented: Render Free plan, one instance; do not treat it as a high-availability production tier.
 
 ## Minimum end-to-end acceptance run
 
@@ -101,9 +101,28 @@ Browser GPS, seeded data, simulation or manually edited balances do not satisfy 
 - [x] Website linked-account read path fails closed and reads Android API.
 - [x] Website browser GPS preview and reward route do not write authoritative trips, XP or points.
 - [ ] Real Android journey has not yet been completed and verified end to end.
-- [ ] Supabase production security alignment and profile reconciliation are pending.
-- [ ] Supabase historical migration baseline is unresolved.
-- [ ] Real Owner MFA/admin-action acceptance is pending.
-- [ ] Render health-check path and production operational alerting are pending.
+- [x] Supabase production security alignment and Auth/profile reconciliation are applied and verified.
+- [x] Supabase historical migration baseline is reconciled and recorded.
+- [ ] Real Owner MFA/AAL2 login and actual Admin mutation/audit acceptance are pending.
+- [ ] Render health-check path is unconfigured; production alerting, backup-restore testing and operational SLOs remain pending.
 
-**Release decision:** not yet accepted for unrestricted real-world use. Keep the current release in controlled pilot/testing until the remaining gates have evidence.
+**Release decision (2026-12-05):** core code, Neon ledger contract, Supabase security and signed Beta 4.4 are deployed. This is still a controlled pilot, not unrestricted real-world acceptance. The missing proof is a genuine Beta 4.4 device journey through Render → Neon → linked website plus a real Owner MFA/AAL2 admin action. Play Integrity/device attestation, independently labelled journey calibration, health checks, backups and monitoring also remain before broader rollout.
+
+
+## Current deployed release evidence (2026-12-05)
+
+| Layer | Verified state |
+|---|---|
+| Website | Vercel Production `READY` at commit `72dfe8aa`; download page points to signed Beta 4.4 |
+| Android | Signed Beta 4.4 published; versionCode 32 |
+| Backend | Render deployment `LIVE` at commit `459692e9` |
+| Neon | XP progression migration applied; ledger columns and idempotency indexes verified |
+| Supabase | Six repository migration versions recorded; access-contract migration applied and privilege checks passed |
+| Admin | One active OWNER membership in Neon; MFA/AAL2 session not yet proven |
+| Real-device acceptance | Not yet completed |
+
+The Supabase dashboard reports leaked-password protection disabled. Enable this Auth setting before inviting additional users. The Render service is Free-plan/single-instance and currently has no configured health-check path. The repository contains no verified production backup/restore or alerting exercise.
+
+## Beta 4.4 compatibility
+
+Beta 4.4 is the minimum Android version for `GPS_METRICS_RULESET_V1`. It persists `locationTimestampMs` separately from the sensor sample clock. Trips recorded by Beta 4.3 do not contain this GPS-fix timestamp and cannot be retrospectively verified for XP; update the app and record a new journey. Install over the existing app without uninstalling or clearing local storage.
