@@ -17,6 +17,7 @@ const emptySnapshot = (backendMode: MvpSnapshot["backendMode"]): MvpSnapshot => 
   profile: { id: "", fullName: "", city: "" },
   vehicles: [],
   trips: [],
+  accountLinked: false,
   backendMode,
 });
 
@@ -31,6 +32,7 @@ interface MvpContextValue {
   snapshot: MvpSnapshot;
   ready: boolean;
   busy: boolean;
+  refreshing: boolean;
   message: string | null;
   refresh: () => Promise<void>;
   completeGpsTrip: (payload: {
@@ -50,14 +52,17 @@ export function MvpProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<MvpSnapshot>(() => emptySnapshot("unconfigured"));
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const configured = isSupabaseConfigured();
 
   const refresh = useCallback(async () => {
+    setRefreshing(true);
     if (!configured) {
       setSnapshot(emptySnapshot("unconfigured"));
       setMessage("Supabase is not configured. Local demo data has been removed.");
       setReady(true);
+      setRefreshing(false);
       return;
     }
 
@@ -68,20 +73,35 @@ export function MvpProvider({ children }: { children: ReactNode }) {
         throw new Error(body.error ?? "Could not load your CrediSafe account data.");
       }
 
-      setSnapshot(body.data as MvpSnapshot);
+      const nextSnapshot = body.data as MvpSnapshot;
+      setSnapshot({
+        ...nextSnapshot,
+        accountLinked: nextSnapshot.accountLinked ?? nextSnapshot.backendMode === "credisafe",
+      });
       setReady(true);
       setMessage(null);
     } catch (error) {
-      // Do not keep a stale green "backend reachable" state after a failed refresh.
-      // Preserve the website profile, but clear server-confirmed Android progress
-      // until the API is reachable again.
+      // Keep account-link state separate from API availability. A successful link
+      // is stored in a signed httpOnly cookie, so it can still be confirmed while
+      // the Android API is temporarily offline.
+      let accountLinked = false;
+      try {
+        const linkStatusResponse = await fetch("/api/account/link", { cache: "no-store" });
+        const linkStatus = await linkStatusResponse.json().catch(() => ({}));
+        accountLinked = linkStatusResponse.ok && linkStatus.linked === true;
+      } catch {
+        // Status is unknown if even the website session endpoint is unreachable.
+      }
       setSnapshot(current => ({
         ...emptySnapshot("unavailable"),
         profile: current.profile,
+        accountLinked,
       }));
       setReady(true);
       setMessage(error instanceof Error ? error.message : "CrediSafe account data is temporarily unavailable.");
       throw error;
+    } finally {
+      setRefreshing(false);
     }
   }, [configured]);
 
@@ -98,7 +118,8 @@ export function MvpProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     refresh().catch((error) => {
-      setSnapshot(emptySnapshot(configured ? "unavailable" : "unconfigured"));
+      // refresh() already preserves the website profile and recovers the signed
+      // Android-link state. Do not overwrite that result with an empty snapshot.
       setMessage(error instanceof Error ? error.message : "Could not load CrediSafe account data.");
       setReady(true);
     });
@@ -177,6 +198,7 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       snapshot,
       ready,
       busy,
+      refreshing,
       message,
       refresh,
       completeGpsTrip,
@@ -184,7 +206,7 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       updateProfile,
       clearMessage: () => setMessage(null),
     }),
-    [snapshot, ready, busy, message, refresh, completeGpsTrip, addVehicle, updateProfile],
+    [snapshot, ready, busy, refreshing, message, refresh, completeGpsTrip, addVehicle, updateProfile],
   );
 
   return <MvpContext.Provider value={value}>{children}</MvpContext.Provider>;
