@@ -1368,6 +1368,27 @@ h3 {
     font-size: 12px;
     font-weight: 700;
   }
+  .mobile-download-link {
+    width: 100%;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 16px;
+    border: 1px solid rgba(134,239,172,.38);
+    border-radius: 15px;
+    color: #bbf7d0;
+    background: rgba(7,22,17,.58);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .01em;
+    box-shadow: inset 0 1px rgba(255,255,255,.06);
+  }
+  .mobile-download-link:focus-visible {
+    outline: 2px solid #86efac;
+    outline-offset: 3px;
+  }
   .mobile-proof-strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
