@@ -17,7 +17,7 @@ function StepCard({ complete, title, detail }: { complete: boolean; title: strin
 }
 
 export default function DashboardPage() {
-  const { snapshot, ready, refresh, busy } = useMvp();
+  const { snapshot, ready, refresh, refreshing } = useMvp();
   const [justLinked, setJustLinked] = useState(false);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function DashboardPage() {
             ? "Your verified driving history and progress are synced from the authoritative CrediSafe Android API."
             : "Your website profile and vehicle details are available. Connect your Android account to see verified journeys, XP and reward points here."}
         action={backendUnavailable && accountLinked
-          ? <button className="mvp-button primary" onClick={() => refresh().catch(() => undefined)} disabled={busy}><RefreshCw size={17} /> {busy ? "Retrying…" : "Retry sync"}</button>
+          ? <button className="mvp-button primary" onClick={() => refresh().catch(() => undefined)} disabled={refreshing}><RefreshCw size={17} /> {refreshing ? "Retrying…" : "Retry sync"}</button>
           : <Link className="mvp-button primary" href={accountLinked ? "/app/profile" : "/app/link"}>{accountLinked ? <CarFront size={18} /> : <Link2 size={18} />}{accountLinked ? "Manage account" : "Connect Android"}</Link>}
       />
 
@@ -108,8 +108,8 @@ export default function DashboardPage() {
         </div>
         <div className="mvp-button-row mvp-sync-row">
           <span className="mvp-muted">Website last synced: {snapshot.syncedAt ? new Date(snapshot.syncedAt).toLocaleString() : backendUnavailable ? "Sync unavailable" : "Not available"}</span>
-          <button className="mvp-button secondary" onClick={() => refresh().catch(() => undefined)} disabled={busy}>
-            <RefreshCw size={16} /> {busy ? "Checking…" : "Refresh status"}
+          <button className="mvp-button secondary" onClick={() => refresh().catch(() => undefined)} disabled={refreshing}>
+            <RefreshCw size={16} /> {refreshing ? "Checking…" : "Refresh status"}
           </button>
         </div>
         {backendUnavailable && (
@@ -152,7 +152,7 @@ export default function DashboardPage() {
           </div>
           <div className="mvp-button-row mvp-onboarding-actions">
             {backendUnavailable ? (
-              <button className="mvp-button primary" onClick={() => refresh().catch(() => undefined)} disabled={busy}><RefreshCw size={16} /> {busy ? "Retrying…" : "Retry sync"}</button>
+              <button className="mvp-button primary" onClick={() => refresh().catch(() => undefined)} disabled={refreshing}><RefreshCw size={16} /> {refreshing ? "Retrying…" : "Retry sync"}</button>
             ) : !snapshot.androidApp ? (
               <Link className="mvp-button primary" href="/download/android"><Smartphone size={16} /> Get Android Beta 4.6</Link>
             ) : (
