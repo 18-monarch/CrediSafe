@@ -47,7 +47,7 @@ jobs:
 
       - name: Link the exact production project
         shell: bash
-        run: supabase link "${SUPABASE_PROJECT_REF}" --password "${SUPABASE_DB_PASSWORD}"
+        run: supabase link --project-ref "${SUPABASE_PROJECT_REF}" --password "${SUPABASE_DB_PASSWORD}"
 
       - name: Verify existing production schema before baseline repair
         shell: bash
@@ -81,7 +81,60 @@ jobs:
                 SELECT 1
                 FROM auth.users u
                 LEFT JOIN public.profiles p ON p.id = u.id
-                WHERE p.id IS NULL
+                WHERE p.id = u.id AND u.id IS NOT NULL AND p.id IS NULL
+              )
+              AND NOT EXISTS (
+                SELECT 1
+                FROM (VALUES
+                  ('profiles','id'),('profiles','full_name'),('profiles','city'),
+                  ('profiles','total_xp'),('profiles','reward_points'),('profiles','level'),
+                  ('profiles','current_streak'),('profiles','best_streak'),('profiles','last_trip_date'),
+                  ('vehicles','id'),('vehicles','user_id'),('vehicles','registration_number'),
+                  ('vehicles','make_model'),('vehicles','vehicle_type'),('vehicles','is_primary'),
+                  ('vehicles','verification_status'),
+                  ('trips','id'),('trips','user_id'),('trips','vehicle_id'),('trips','mode'),
+                  ('trips','started_at'),('trips','ended_at'),('trips','distance_km'),
+                  ('trips','duration_seconds'),('trips','average_speed_kmh'),('trips','maximum_speed_kmh'),
+                  ('trips','overspeed_events'),('trips','major_overspeed_events'),('trips','gps_quality'),
+                  ('trips','safety_score'),('trips','xp_earned'),('trips','events'),('trips','metadata'),
+                  ('trip_points','id'),('trip_points','trip_id'),('trip_points','user_id'),
+                  ('trip_points','point_index'),('trip_points','recorded_at'),('trip_points','latitude'),
+                  ('trip_points','longitude'),('trip_points','accuracy_m'),('trip_points','speed_kmh'),('trip_points','heading'),
+                  ('xp_transactions','id'),('xp_transactions','user_id'),('xp_transactions','trip_id'),
+                  ('xp_transactions','amount'),('xp_transactions','reason'),
+                  ('rewards','id'),('rewards','title'),('rewards','description'),('rewards','reward_type'),
+                  ('rewards','points_cost'),('rewards','partner_name'),('rewards','simulated'),('rewards','active'),
+                  ('reward_claims','id'),('reward_claims','user_id'),('reward_claims','reward_id'),
+                  ('reward_claims','points_spent'),('reward_claims','voucher_code'),('reward_claims','status'),
+                  ('video_analyses','id'),('video_analyses','user_id'),('video_analyses','trip_id'),
+                  ('video_analyses','vehicle_id'),('video_analyses','original_filename'),('video_analyses','status'),
+                  ('video_analyses','analysis_version'),('video_analyses','expected_plate'),
+                  ('video_analyses','matched_registered_plate'),('video_analyses','matched_plate'),
+                  ('video_analyses','processing_ms'),('video_analyses','warnings'),('video_analyses','result'),
+                  ('video_analyses','error_message'),('video_analyses','completed_at'),
+                  ('video_plate_detections','id'),('video_plate_detections','analysis_id'),
+                  ('video_plate_detections','user_id'),('video_plate_detections','plate'),
+                  ('video_plate_detections','state_code'),('video_plate_detections','first_seen_sec'),
+                  ('video_plate_detections','last_seen_sec'),('video_plate_detections','bbox'),
+                  ('video_plate_detections','read_count'),('video_plate_detections','ocr_confidence'),
+                  ('video_plate_detections','confidence'),('video_plate_detections','matches_expected_plate')
+                ) AS required(table_name, column_name)
+                LEFT JOIN information_schema.columns c
+                  ON c.table_schema = 'public'
+                 AND c.table_name = required.table_name
+                 AND c.column_name = required.column_name
+                WHERE c.column_name IS NULL
+              )
+              AND EXISTS (
+                SELECT 1 FROM information_schema.triggers
+                WHERE trigger_schema='auth'
+                  AND event_object_table='users'
+                  AND trigger_name='on_auth_user_created'
+              )
+              AND EXISTS (
+                SELECT 1 FROM pg_class r
+                JOIN pg_namespace n ON n.oid=r.relnamespace
+                WHERE n.nspname='public' AND r.relname='profiles' AND r.relrowsecurity
               )
             THEN 1 ELSE 0 END AS verified_existing_schema;
           " --remote="${SUPABASE_PROJECT_REF}" --read-only
