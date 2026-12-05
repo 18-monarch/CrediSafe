@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const ANDROID_APK_URL =
-  "https://github.com/18-monarch/CrediSafeAndroid/releases/download/v2.7.0-beta.4.3/CrediSafe-2.7.0-beta.4.3.apk";
+const ANDROID_DOWNLOAD_URL = "/download/android";
 
 function Brand() {
   return (
@@ -33,12 +32,12 @@ export function Header() {
         <a href="#pilot">Pilot</a>
       </nav>
       <a
-        href={isIOS ? "/ios" : ANDROID_APK_URL}
+        href={isIOS ? "/ios" : ANDROID_DOWNLOAD_URL}
         className="primary-button compact header-app-link"
-        aria-label={isIOS ? "Open CrediSafe iPhone web companion" : "Download CrediSafe v2.7.0-beta.4.3 signed Android APK"}
+        aria-label={isIOS ? "Open CrediSafe iPhone web companion" : "View and download CrediSafe Android Beta 4.4"}
       >
-        <span className="header-desktop-label">{isIOS ? "Use on iPhone" : "Download Beta 4.3 APK"}</span>
-        <span className="header-mobile-label">{isIOS ? "Web App" : "Get APK"}</span>
+        <span className="header-desktop-label">{isIOS ? "Use on iPhone" : "Download Beta 4.4"}</span>
+        <span className="header-mobile-label">{isIOS ? "Web App" : "Get Beta 4.4"}</span>
       </a>
     </header>
   );
