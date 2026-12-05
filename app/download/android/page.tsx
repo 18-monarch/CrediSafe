@@ -38,7 +38,7 @@ export default function AndroidDownloadPage() {
             </span>
           </div>
           <p className="mt-3 text-sm leading-6 text-slate-300">
-            Download the official signed Android APK directly. No ZIP, GitHub Actions login or extraction is required. Install over your existing Beta 4.4 app; do not uninstall or clear app storage. Beta 4.4 journeys do not contain the new GPS-fix timestamp and cannot be retroactively verified for XP. Record a new journey after updating.
+            Download the official signed Android APK directly. No ZIP, GitHub Actions login or extraction is required. Install over your existing Beta 4.4 app; do not uninstall or clear app storage. Beta 4.4 already includes the GPS-evidence scoring contract, so its locally saved journeys and pending uploads remain intact when you update. Beta 4.3 journeys lack the GPS-fix timestamp and cannot be retroactively verified for XP.
           </p>
           <a
             href={APK_URL}
@@ -69,7 +69,7 @@ export default function AndroidDownloadPage() {
             <h2 className="text-lg font-semibold">Updating from Beta 4.3?</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               Install Beta 4.5 over your existing Beta 4.4 app. Do not uninstall
-              the previous version or clear its storage; that could remove local journeys. Older pending Beta 4.4 trips lack GPS-fix timestamps and must be re-recorded to qualify for verified XP.
+              the previous version or clear its storage; that could remove local journeys. Beta 4.4 journeys already carry GPS-fix timestamps and keep their existing server-validation flow. Only older Beta 4.3 journeys require a new recording to qualify under the GPS-evidence contract.
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 p-6">
