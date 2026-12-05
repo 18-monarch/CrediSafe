@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Link2, ShieldCheck } from "lucide-react";
+import { Link2, ShieldCheck, Smartphone, Server } from "lucide-react";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { PageHeader } from "@/components/mvp/UI";
 
@@ -54,7 +54,14 @@ export default function AccountLinkPage() {
         {linked ? (
           <>
             <div className="mvp-panel-title"><div><span>Connected</span><h3>Unified account is active</h3></div><ShieldCheck size={24} /></div>
-            <p>Your website dashboard now reads verified journeys, XP, reward points, profile and vehicle records from the Android API.</p>
+            <p>Your website dashboard reads validated journeys, XP, reward points, profile and vehicle records from the Android API. The phone remains the evidence collector; the backend remains the authority.</p>
+            <div className="mvp-trip-summary">
+              <div><strong>Active</strong><span>Account link</span></div>
+              <div><strong>Reachable</strong><span>Backend at last sync</span></div>
+              <div><strong>{snapshot.androidApp?.versionName ?? "Not reported"}</strong><span>Android version</span></div>
+              <div><strong>{snapshot.androidApp?.lastSeenAt ? new Date(snapshot.androidApp.lastSeenAt).toLocaleString() : "Awaiting check-in"}</strong><span>Last Android check-in</span></div>
+            </div>
+            <p className="mvp-form-note">The Android version is reported by the installed app during an authenticated account check-in. It is not inferred from the release page, and it does not mean the phone is currently online.</p>
           </>
         ) : (
           <>
