@@ -51,11 +51,21 @@ export interface VerifiedProgress {
   verifiedDistanceKm: number;
 }
 
+export interface AndroidAppStatus {
+  platform: "ANDROID";
+  versionName: string;
+  versionCode: number;
+  distributionChannel: string;
+  lastSeenAt: string;
+}
+
 export interface MvpSnapshot {
   profile: DriverProfile;
   vehicles: Vehicle[];
   trips: Trip[];
   verifiedProgress?: VerifiedProgress;
+  androidApp?: AndroidAppStatus | null;
+  syncedAt?: string;
   backendMode: "credisafe" | "supabase" | "unconfigured" | "unavailable";
 }
 
