@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Download CrediSafe Android Beta 4.4",
-  description: "Download the official signed CrediSafe v2.7.0-beta.4.4 Android APK directly.",
+  title: "Download CrediSafe Android Beta 4.5",
+  description: "Download the official signed CrediSafe v2.7.0-beta.4.5 Android APK directly.",
 };
 
 const APK_URL =
-  "https://github.com/18-monarch/CrediSafeAndroid/releases/download/v2.7.0-beta.4.4/CrediSafe-2.7.0-beta.4.4.apk";
+  "https://github.com/18-monarch/CrediSafeAndroid/releases/download/v2.7.0-beta.4.5/CrediSafe-2.7.0-beta.4.5.apk";
 const RELEASE_URL =
-  "https://github.com/18-monarch/CrediSafeAndroid/releases/tag/v2.7.0-beta.4.4";
+  "https://github.com/18-monarch/CrediSafeAndroid/releases/tag/v2.7.0-beta.4.5";
 const VERIFIED_RUN =
   "https://github.com/18-monarch/CrediSafeAndroid/actions";
 
@@ -24,28 +24,28 @@ export default function AndroidDownloadPage() {
           CrediSafe Android · Account bridge pilot · Testing beta
         </div>
         <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-6xl">
-          Connect your progress with <span className="text-emerald-300">Beta 4.4.</span>
+          Connect your progress with <span className="text-emerald-300">Beta 4.5.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-          CrediSafe v2.7.0-beta.4.4 continues the account-bridge pilot and introduces server-derived GPS distance and evidence-covered duration. The backend now calculates reward-bearing trip metrics from persisted GPS fixes instead of trusting the phone's distance and duration summary. The Android API and Neon remain authoritative for validation, XP and reward points.
+          CrediSafe v2.7.0-beta.4.5 adds clear Android account identity and website-connection status to the Profile, while preserving server-derived GPS distance and evidence-covered duration. The backend now calculates reward-bearing trip metrics from persisted GPS fixes instead of trusting the phone's distance and duration summary. The Android API and Neon remain authoritative for validation, XP and reward points. Beta 4.5 also shows your canonical Android account ID, actual website link state, link date, imported vehicle count and pending uploads.
         </p>
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-6 sm:p-8" aria-labelledby="download-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="download-heading" className="text-xl font-semibold">Android app · v2.7.0-beta.4.4</h2>
+            <h2 id="download-heading" className="text-xl font-semibold">Android app · v2.7.0-beta.4.5</h2>
             <span className="rounded-full border border-emerald-400/30 px-3 py-1 text-xs text-emerald-200">
-              Signed APK · versionCode 32
+              Signed APK · versionCode 33
             </span>
           </div>
           <p className="mt-3 text-sm leading-6 text-slate-300">
-            Download the official signed Android APK directly. No ZIP, GitHub Actions login or extraction is required. Install over your existing Beta 4.3 app; do not uninstall or clear app storage. Beta 4.3 journeys do not contain the new GPS-fix timestamp and cannot be retroactively verified for XP. Record a new journey after updating.
+            Download the official signed Android APK directly. No ZIP, GitHub Actions login or extraction is required. Install over your existing Beta 4.4 app; do not uninstall or clear app storage. Beta 4.4 journeys do not contain the new GPS-fix timestamp and cannot be retroactively verified for XP. Record a new journey after updating.
           </p>
           <a
             href={APK_URL}
             className="mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-400 px-6 py-3 text-center text-sm font-bold text-slate-950 transition hover:bg-emerald-300 sm:w-auto"
-            aria-label="Download CrediSafe v2.7.0-beta.4.4 signed APK"
+            aria-label="Download CrediSafe v2.7.0-beta.4.5 signed APK"
           >
-            Download Beta 4.4 APK
+            Download Beta 4.5 APK
           </a>
           <p className="mt-5 text-xs text-slate-400">
             Hosted on the official CrediSafe GitHub Releases page ·
@@ -68,14 +68,14 @@ export default function AndroidDownloadPage() {
           <div className="rounded-2xl border border-white/10 p-6">
             <h2 className="text-lg font-semibold">Updating from Beta 4.3?</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Install Beta 4.4 over your existing Beta 4.3 app. Do not uninstall
-              the previous version or clear its storage; that could remove local journeys. Older pending Beta 4.3 trips lack GPS-fix timestamps and must be re-recorded to qualify for verified XP.
+              Install Beta 4.5 over your existing Beta 4.4 app. Do not uninstall
+              the previous version or clear its storage; that could remove local journeys. Older pending Beta 4.4 trips lack GPS-fix timestamps and must be re-recorded to qualify for verified XP.
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 p-6">
             <h2 className="text-lg font-semibold">Verify the update</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Confirm login, Backend Connected, GPS and sensor samples,
+              Confirm login, the Account & Website Connection card, Backend Connected, GPS and sensor samples,
               CLOUD LIVE and trip sync on your Android device.
             </p>
           </div>
@@ -86,7 +86,7 @@ export default function AndroidDownloadPage() {
           <a href={VERIFIED_RUN} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
             GitHub Actions build history
           </a>
-          . Beta 4.4 is an early account-bridge pilot. Successful account linking does not certify driving-risk accuracy or enable partner reward redemption.
+          . Beta 4.5 is an early account-bridge pilot. Successful account linking does not certify driving-risk accuracy or enable partner reward redemption.
           If the new version fails to open or sync, please contact the project team;
           do not uninstall or downgrade over the existing app without preserving data.
         </p>
