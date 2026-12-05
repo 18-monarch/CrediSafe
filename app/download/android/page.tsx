@@ -66,7 +66,7 @@ export default function AndroidDownloadPage() {
 
         <section className="mt-10 grid gap-5 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/10 p-6">
-            <h2 className="text-lg font-semibold">Already using Beta 4.2?</h2>
+            <h2 className="text-lg font-semibold">Updating from Beta 4.3?</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               Install Beta 4.4 over your existing Beta 4.3 app. Do not uninstall
               the previous version or clear its storage; that could remove local journeys. Older pending Beta 4.3 trips lack GPS-fix timestamps and must be re-recorded to qualify for verified XP.
