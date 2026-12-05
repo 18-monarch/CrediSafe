@@ -54,8 +54,11 @@ function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { snapshot, message, clearMessage } = useMvp();
-  const connected = snapshot.backendMode === "supabase" || snapshot.backendMode === "credisafe";
+  // The protected /app route already verifies the website session in proxy.ts.
+  // An Android API outage must not block the authenticated website companion.
+  const connected = snapshot.backendMode !== "unconfigured";
   const unified = snapshot.backendMode === "credisafe";
+  const backendUnavailable = snapshot.backendMode === "unavailable";
   const driverName = snapshot.profile.fullName.trim() || "Account";
 
   async function signOut() {
@@ -91,15 +94,17 @@ function Shell({ children }: { children: ReactNode }) {
 
         <div className="mvp-sidebar-foot">
           <div className="mvp-mode-card">
-            <span className={`mvp-status-dot ${unified ? "live" : "demo"}`} />
+            <span className={`mvp-status-dot ${unified ? "live" : backendUnavailable ? "warning" : "demo"}`} />
             <div>
-              <strong>{unified ? "Android account linked" : snapshot.backendMode === "unavailable" ? "Backend not reachable" : connected ? "Website account only" : "Account data unavailable"}</strong>
+              <strong>{unified ? "Android account linked" : backendUnavailable && snapshot.accountLinked ? "Android account linked · sync unavailable" : backendUnavailable ? "Account service unavailable" : connected ? "Website account only" : "Account data unavailable"}</strong>
               <small>{unified
                 ? snapshot.androidApp
                   ? `Android ${snapshot.androidApp.versionName} · last check-in ${formatConnectionTime(snapshot.androidApp.lastSeenAt)}`
                   : "Backend verified · Android version not reported yet"
                 : snapshot.backendMode === "unavailable"
-                  ? "Android link status is unknown until the API responds"
+                  ? snapshot.accountLinked
+                    ? "Link is saved · retry to load verified data"
+                    : "Website sign-in is active · retry account sync"
                   : connected
                     ? "Link Android to view verified progress"
                     : "No local demo fallback"}</small>
@@ -125,7 +130,7 @@ function Shell({ children }: { children: ReactNode }) {
         </header>
 
         {message && (
-          <div className="mvp-notice" role="status">
+          <div className={`mvp-notice ${backendUnavailable ? "warning" : ""}`} role="status">
             <span>{message}</span>
             <button onClick={clearMessage}>Dismiss</button>
           </div>
