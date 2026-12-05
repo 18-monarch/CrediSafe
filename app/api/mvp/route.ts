@@ -32,6 +32,7 @@ export async function GET() {
         verifiedProgress: body.verifiedProgress,
         androidApp: body.androidApp ?? null,
         syncedAt: body.checkedAt ?? new Date().toISOString(),
+        accountLinked: true,
         backendMode: "credisafe",
       };
       return apiSuccess(snapshot);
@@ -59,6 +60,7 @@ export async function GET() {
     profile: serializeProfile(profileResult.data),
     vehicles: (vehiclesResult.data ?? []).map(serializeVehicle),
     trips: (tripsResult.data ?? []).map(serializeTrip),
+    accountLinked: false,
     backendMode: "supabase",
   };
   return apiSuccess(snapshot);
