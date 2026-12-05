@@ -6,9 +6,9 @@ export const metadata: Metadata = {
 };
 
 const APK_URL =
-  "https://github.com/18-monarch/CrediSafeAndroid/releases/download/v2.7.0-beta.4.6/CrediSafe-2.7.0-beta.4.5.apk";
+  "https://github.com/18-monarch/CrediSafeAndroid/releases/download/v2.7.0-beta.4.6/CrediSafe-2.7.0-beta.4.6.apk";
 const RELEASE_URL =
-  "https://github.com/18-monarch/CrediSafeAndroid/releases/tag/v2.7.0-beta.4.5";
+  "https://github.com/18-monarch/CrediSafeAndroid/releases/tag/v2.7.0-beta.4.6";
 const VERIFIED_RUN =
   "https://github.com/18-monarch/CrediSafeAndroid/actions";
 
@@ -27,7 +27,7 @@ export default function AndroidDownloadPage() {
           Connect your progress with <span className="text-emerald-300">Beta 4.6.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-          CrediSafe v2.7.0-beta.4.5 adds clear Android account identity and website-connection status to the Profile, while preserving server-derived GPS distance and evidence-covered duration. The backend now calculates reward-bearing trip metrics from persisted GPS fixes instead of trusting the phone's distance and duration summary. The Android API and Neon remain authoritative for validation, XP and reward points. Beta 4.6 also reports the installed app version, version code and authenticated check-in time so the connected website can display the actual Android build last seen by the backend.
+          CrediSafe v2.7.0-beta.4.6 adds installed app-version reporting and last authenticated check-in visibility, while preserving the Beta 4.5 GPS-evidence scoring contract. The backend now calculates reward-bearing trip metrics from persisted GPS fixes instead of trusting the phone's distance and duration summary. The Android API and Neon remain authoritative for validation, XP and reward points. Beta 4.6 also reports the installed app version, version code and authenticated check-in time so the connected website can display the actual Android build last seen by the backend.
         </p>
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-6 sm:p-8" aria-labelledby="download-heading">
