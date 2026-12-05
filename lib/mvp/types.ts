@@ -66,6 +66,8 @@ export interface MvpSnapshot {
   verifiedProgress?: VerifiedProgress;
   androidApp?: AndroidAppStatus | null;
   syncedAt?: string;
+  /** The signed website-to-Android session exists, even if the Android API is temporarily unreachable. */
+  accountLinked?: boolean;
   backendMode: "credisafe" | "supabase" | "unconfigured" | "unavailable";
 }
 
