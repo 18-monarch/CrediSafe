@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Link2, ShieldCheck, Smartphone } from "lucide-react";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { PageHeader } from "@/components/mvp/UI";
+import { androidRelease } from "@/lib/androidRelease";
 
 export default function AccountLinkPage() {
   const router = useRouter();
@@ -98,7 +99,7 @@ export default function AccountLinkPage() {
               <strong>{backendUnavailable ? "Your link is not the same as live data sync." : "Next: open CrediSafe on your phone."}</strong>
               <span>{backendUnavailable
                 ? "The website session remains active. Retry from the dashboard; reconnect only if the saved Android session has expired."
-                : "Beta 4.6 reports the installed version after you open the app and sign in. A missing check-in does not mean the account link failed."}</span>
+                : "Your website connection is saved. The phone reports its installed version when the Android app next checks in; a missing check-in does not mean the account link failed."}</span>
             </div>
 
             <div className="mvp-button-row">
@@ -116,7 +117,7 @@ export default function AccountLinkPage() {
               <div className={snapshot.androidApp ? "complete" : ""}><i>{snapshot.androidApp ? <CheckCircle2 size={16} /> : <Smartphone size={16} />}</i><span><strong>Android check-in</strong><small>{snapshot.androidApp ? "Android " + snapshot.androidApp.versionName + " reported at " + lastCheckIn + "." : "Open the installed Android app and sign in to report its version."}</small></span></div>
               <div className={(snapshot.verifiedProgress?.verifiedTripCount ?? 0) > 0 ? "complete" : ""}><i><ShieldCheck size={16} /></i><span><strong>Verified journeys</strong><small>{(snapshot.verifiedProgress?.verifiedTripCount ?? 0) > 0 ? String(snapshot.verifiedProgress?.verifiedTripCount) + " validated journey(s) are available." : "Journeys appear after the Android backend validates them."}</small></span></div>
             </div>
-            {!snapshot.androidApp && !backendUnavailable && <Link className="mvp-text-link" href="/download/android">Get Android Beta 4.6 →</Link>}
+            {!snapshot.androidApp && !backendUnavailable && <Link className="mvp-text-link" href="/download/android">Get Android {androidRelease.displayName} →</Link>}
           </aside>
         </section>
       ) : (

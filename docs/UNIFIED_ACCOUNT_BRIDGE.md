@@ -44,7 +44,8 @@ The link flow does not silently create a new Android account when an email is mi
 - `GET /api/mvp`: linked accounts read their snapshot from `GET /v1/web/me`. Only trips with backend status `VALIDATED` are returned. If the linked Android API is unavailable, the website shows an unavailable state and does not fall back to stale Supabase data as verified progress.
 - `PATCH /api/profile`: updates the canonical Android profile after linking; otherwise it updates the existing Supabase profile.
 - `POST /api/vehicles`: creates a vehicle in Android after linking; otherwise it keeps the existing Supabase vehicle path.
-- `DELETE /api/account/link`: revokes the device-bound Android refresh session and clears the HttpOnly cookie during website sign-out.
+- Website sign-out ends only the Supabase browser session. The encrypted HttpOnly Android bridge cookie is retained, and its Android device session is refreshed server-side as needed; a normal visit does not require the user to link again.
+- `DELETE /api/account/link` is a separate session-revocation endpoint and must not be called as part of ordinary website sign-out.
 
 The website never writes XP or reward points. It can display authoritative XP and reward-point totals but cannot redeem partners or mint balances. The public leaderboard remains unavailable until a separate privacy-reviewed feed is implemented.
 
