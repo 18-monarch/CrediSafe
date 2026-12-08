@@ -63,7 +63,9 @@ function Shell({ children }: { children: ReactNode }) {
   const driverName = snapshot.profile.fullName.trim() || "Account";
 
   async function signOut() {
-    await fetch("/api/account/link", { method: "DELETE" }).catch(() => undefined);
+    // Website sign-out ends only the Supabase browser session. Keep the encrypted,
+    // HttpOnly Android bridge cookie so the user does not have to reconnect on
+    // every visit. The server refreshes the Android device session when required.
     const supabase = createClient();
     if (supabase) await supabase.auth.signOut();
     router.push("/");
