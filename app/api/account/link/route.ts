@@ -3,7 +3,7 @@ import { createWebLinkSignature } from "@/lib/server/webBridgeSignature";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
-import { clearLinkedAndroidSession, readLinkedAndroidSession, revokeLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
+import { clearLinkedAndroidSession, readLinkedAndroidSession, requestCrediSafeApi, revokeLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +48,23 @@ export async function POST(request: Request) {
   const auth = await requireUser();
   if (auth.error || !auth.supabase || !auth.user) {
     return NextResponse.json({ error: auth.error ?? "Authentication required." }, { status: auth.status });
+  }
+
+  // If this website account already has a working Android link, keep it.
+  // Never ask for Android credentials again just because the user revisited
+  // the connect screen or signed out of the website account.
+  try {
+    const existing = await requestCrediSafeApi(auth.user.id, "/web/me");
+    if (existing.linked && existing.response?.ok) {
+      return NextResponse.json({
+        linked: true,
+        alreadyLinked: true,
+        message: "Your Android account is already connected. No reconnection is needed.",
+      }, { headers: { "Cache-Control": "private, no-store" } });
+    }
+  } catch {
+    // A temporary API outage should not destroy the saved link. If the user
+    // explicitly submits credentials, continue through the recovery flow.
   }
 
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
