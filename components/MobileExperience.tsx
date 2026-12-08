@@ -14,6 +14,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { Reveal } from "./Reveal";
+import { androidRelease } from "@/lib/androidRelease";
 
 const workingNow = [
   {
@@ -59,7 +60,7 @@ export function MobileExperience() {
           </Reveal>
           <Reveal delay={0.12} className="mobile-hero-actions">
             <a href="/app/dashboard" className="mobile-primary-action">Open CrediSafe <ArrowRight size={17} /></a>
-          <a href="/download/android" className="mobile-download-link" aria-label="Download CrediSafe Android Beta 4.6"><Download size={16} /> Download Android Beta 4.6 <ArrowRight size={15} /></a>
+          <a href="/download/android" className="mobile-download-link" aria-label={`Download CrediSafe Android ${androidRelease.displayName}`}><Download size={16} /> Download Android {androidRelease.displayName} <ArrowRight size={15} /></a>
             <a href="#mobile-proof" className="mobile-text-link">See how it works <ArrowRight size={15} /></a>
           </Reveal>
           <Reveal delay={0.16} className="mobile-proof-strip">
@@ -157,7 +158,7 @@ export function MobileExperience() {
           <h2>Verified journeys. Clear decisions.</h2>
           <p>Record a real journey in Android. The server validates the evidence before confirming driving progress.</p>
           <a href="/app/dashboard" className="mobile-primary-action">Open CrediSafe <ArrowRight size={17} /></a>
-          <a href="/download/android" className="mobile-download-link" aria-label="Download CrediSafe Android Beta 4.6"><Download size={16} /> Download Android Beta 4.6 <ArrowRight size={15} /></a>
+          <a href="/download/android" className="mobile-download-link" aria-label={`Download CrediSafe Android ${androidRelease.displayName}`}><Download size={16} /> Download Android {androidRelease.displayName} <ArrowRight size={15} /></a>
         </Reveal>
       </section>
 
