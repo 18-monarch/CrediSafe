@@ -58,7 +58,13 @@ export async function readLinkedAndroidSession(expectedSupabaseUserId: string) {
   return session;
 }
 
-async function refreshLinkedSession(session: LinkedAndroidSession) {
+// Vercel may serve several parallel page/API requests with the same expiring
+// httpOnly cookie. Share refresh work inside one server instance. Across instances,
+// a losing refresh must NOT clear the cookie: another request may already have
+// rotated it and be returning the replacement cookie to the browser.
+const refreshInFlight = new Map<string, Promise<LinkedAndroidSession>>();
+
+async function performLinkedSessionRefresh(session: LinkedAndroidSession) {
   const response = await fetch(`${apiBaseUrl()}/v1/auth/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -67,8 +73,9 @@ async function refreshLinkedSession(session: LinkedAndroidSession) {
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok || !body.accessToken || !body.refreshToken) {
-    await clearLinkedAndroidSession();
-    throw new Error("Your linked Android session expired. Reconnect your CrediSafe account.");
+    // Do not clear here. Concurrent requests may have already rotated the token
+    // and saved a fresh cookie. An explicit unlink/reconnect is user-controlled.
+    throw new Error("Your Android link is still saved, but its session could not refresh. Retry once; reconnect only if the session has genuinely expired.");
   }
   const refreshed: LinkedAndroidSession = {
     ...session,
@@ -83,6 +90,20 @@ async function refreshLinkedSession(session: LinkedAndroidSession) {
   }
   await saveLinkedAndroidSession(refreshed);
   return refreshed;
+}
+
+async function refreshLinkedSession(session: LinkedAndroidSession) {
+  const key = `${session.supabaseUserId}:${session.deviceId}`;
+  const pending = refreshInFlight.get(key);
+  if (pending) return pending;
+
+  const task = performLinkedSessionRefresh(session);
+  refreshInFlight.set(key, task);
+  try {
+    return await task;
+  } finally {
+    if (refreshInFlight.get(key) === task) refreshInFlight.delete(key);
+  }
 }
 
 function signedWebHeaders(
