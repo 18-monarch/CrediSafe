@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
+import { androidRelease } from "@/lib/androidRelease";
 
 export const metadata: Metadata = {
-  title: "Download CrediSafe Android Beta 4.6",
-  description: "Download the official signed CrediSafe v2.7.0-beta.4.6 Android APK directly.",
+  title: `Download CrediSafe Android ${androidRelease.displayName}`,
+  description: `Download the official signed CrediSafe ${androidRelease.versionName} Android APK.`,
 };
-
-const APK_URL =
-  "https://github.com/18-monarch/CrediSafeAndroid/releases/download/v2.7.0-beta.4.6/CrediSafe-2.7.0-beta.4.6.apk";
-const RELEASE_URL =
-  "https://github.com/18-monarch/CrediSafeAndroid/releases/tag/v2.7.0-beta.4.6";
-const VERIFIED_RUN =
-  "https://github.com/18-monarch/CrediSafeAndroid/actions";
 
 export default function AndroidDownloadPage() {
   return (
@@ -21,73 +15,84 @@ export default function AndroidDownloadPage() {
         </a>
 
         <div className="mt-16 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold tracking-wide text-emerald-200">
-          CrediSafe Android · Account bridge pilot · Testing beta
+          CrediSafe Android · Signed testing release
         </div>
         <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-6xl">
-          Connect your progress with <span className="text-emerald-300">Beta 4.6.</span>
+          More reliable journeys with <span className="text-emerald-300">{androidRelease.displayName}.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-          CrediSafe v2.7.0-beta.4.6 adds installed app-version reporting and last authenticated check-in visibility, while preserving the Beta 4.5 GPS-evidence scoring contract. The backend now calculates reward-bearing trip metrics from persisted GPS fixes instead of trusting the phone's distance and duration summary. The Android API and Neon remain authoritative for validation, XP and reward points. Beta 4.6 also reports the installed app version, version code and authenticated check-in time so the connected website can display the actual Android build last seen by the backend.
+          {androidRelease.displayName} improves cloud trip synchronization and makes the server's decision visible on the phone. It fixes an upload-contract issue that could cause a default eligible trip classification to be omitted, and adds clearer Pending, Syncing, Failed and Blocked diagnostics with retry support for recoverable failures.
         </p>
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-6 sm:p-8" aria-labelledby="download-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="download-heading" className="text-xl font-semibold">Android app · v2.7.0-beta.4.6</h2>
+            <h2 id="download-heading" className="text-xl font-semibold">
+              Android app · {androidRelease.versionName}
+            </h2>
             <span className="rounded-full border border-emerald-400/30 px-3 py-1 text-xs text-emerald-200">
-              Signed APK · versionCode 34
+              Signed APK · versionCode {androidRelease.versionCode}
             </span>
           </div>
           <p className="mt-3 text-sm leading-6 text-slate-300">
-            Download the official signed Android APK directly. No ZIP, GitHub Actions login or extraction is required. Install over your existing Beta 4.5 app; do not uninstall or clear app storage. Beta 4.5 already includes the GPS-evidence scoring contract, and Beta 4.6 preserves its locally saved journeys and pending uploads. Beta 4.3 journeys lack the GPS-fix timestamp and cannot be retroactively verified for XP.
+            Official signed Android installer. This is a testing beta distributed through GitHub Releases, not a Play Store build. Package: <code className="text-slate-100">{androidRelease.applicationId}</code>.
           </p>
           <a
-            href={APK_URL}
+            href={androidRelease.apkUrl}
             className="mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-400 px-6 py-3 text-center text-sm font-bold text-slate-950 transition hover:bg-emerald-300 sm:w-auto"
-            aria-label="Download CrediSafe v2.7.0-beta.4.6 signed APK"
+            aria-label={`Download CrediSafe ${androidRelease.versionName} signed APK`}
           >
-            Download Beta 4.6 APK
+            Download {androidRelease.displayName} APK
           </a>
           <p className="mt-5 text-xs text-slate-400">
-            Hosted on the official CrediSafe GitHub Releases page ·
-            <a className="ml-1 underline underline-offset-4 hover:text-white" href={RELEASE_URL} target="_blank" rel="noopener noreferrer">
-              Release details and checksums
+            Published from the verified Android release pipeline ·{" "}
+            <a className="underline underline-offset-4 hover:text-white" href={androidRelease.releaseUrl} target="_blank" rel="noopener noreferrer">
+              Release notes and AAB
             </a>
-          </p>
-          <p className="mt-4 text-xs text-slate-400">
-            Need the previous version?{" "}
-            <a className="underline underline-offset-4 hover:text-white"
-               href="https://github.com/18-monarch/CrediSafeAndroid/releases/tag/v2.7.0-beta.4.5"
-               target="_blank" rel="noopener noreferrer">
-              View Beta 4.5 release
+            {" · "}
+            <a className="underline underline-offset-4 hover:text-white" href={androidRelease.checksumsUrl} target="_blank" rel="noopener noreferrer">
+              SHA-256 checksums
             </a>
-            . Android generally blocks downgrading an installed app without data loss.
           </p>
         </section>
 
         <section className="mt-10 grid gap-5 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/10 p-6">
-            <h2 className="text-lg font-semibold">Updating from Beta 4.5?</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">
-              Install Beta 4.6 over your existing Beta 4.5 app. Do not uninstall
-              the previous version or clear its storage; that could remove local journeys. Beta 4.5 journeys already carry GPS-fix timestamps and keep their existing server-validation flow. Older Beta 4.3 journeys still need a new recording to qualify under the GPS-evidence contract.
-            </p>
+            <h2 className="text-lg font-semibold">What changed</h2>
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-300">
+              <li>• Explicitly sends the trip classification expected by the Android API.</li>
+              <li>• Persists and displays the last synchronization error.</li>
+              <li>• Distinguishes retryable failures from journeys blocked by missing evidence.</li>
+              <li>• Refreshes trip history and verified reward progress after sync.</li>
+              <li>• Reuses the same trip ID on retries; it does not create client-side XP or rewards.</li>
+            </ul>
           </div>
           <div className="rounded-2xl border border-white/10 p-6">
-            <h2 className="text-lg font-semibold">Verify the update</h2>
+            <h2 className="text-lg font-semibold">Install safely</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Open the Android app and sign in so it can securely report its installed version and check-in time. Then refresh the website dashboard or Account Connection page to see the latest reported build and backend sync status.
+              Install over Beta 4.6. Do not uninstall the previous app or clear its storage; your locally saved journeys and pending uploads are stored on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
+            </p>
+            <p className="mt-3 text-sm leading-6 text-slate-300">
+              After installation, open the app, sign in and check Trip History. Retry journeys shown as Pending or Failed.
             </p>
           </div>
         </section>
 
+        <section className="mt-8 rounded-2xl border border-amber-300/20 bg-amber-200/[0.04] p-6">
+          <h2 className="text-lg font-semibold text-amber-100">Important about older journeys</h2>
+          <p className="mt-3 text-sm leading-6 text-slate-300">
+            A journey recorded without the GPS-fix timestamps required by the server cannot be repaired by repeated uploads. If an older journey is shown as Blocked with <code className="text-slate-100">gps_fix_timestamp_required</code>, keep the original record for reference and record a new journey on {androidRelease.displayName}. The server still decides whether each journey qualifies; an upload or a successful sync does not guarantee XP or reward points.
+          </p>
+        </section>
+
         <p className="mt-10 text-sm text-slate-400">
-          Verified signed build:{" "}
-          <a href={VERIFIED_RUN} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-            GitHub Actions build history
+          CrediSafe's Android API and Neon database remain authoritative for trip validation, XP and reward points. The website displays verified results; it cannot create rewards or redeem partner benefits.{" "}
+          <a href={androidRelease.actionsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+            View Android build history
           </a>
-          . Beta 4.6 is an early account-bridge pilot. Successful account linking does not certify driving-risk accuracy or enable partner reward redemption.
-          If the new version fails to open or sync, please contact the project team;
-          do not uninstall or downgrade over the existing app without preserving data.
+          {" · "}
+          <a href={androidRelease.previousReleaseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+            Previous Beta 4.6 release
+          </a>
         </p>
       </div>
     </main>
