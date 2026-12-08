@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { androidRelease } from "@/lib/androidRelease";
 
 const ANDROID_DOWNLOAD_URL = "/download/android";
 
@@ -34,10 +35,10 @@ export function Header() {
       <a
         href={isIOS ? "/ios" : ANDROID_DOWNLOAD_URL}
         className="primary-button compact header-app-link"
-        aria-label={isIOS ? "Open CrediSafe iPhone web companion" : "View and download CrediSafe Android Beta 4.6"}
+        aria-label={isIOS ? "Open CrediSafe iPhone web companion" : `View and download CrediSafe Android ${androidRelease.displayName}`}
       >
-        <span className="header-desktop-label">{isIOS ? "Use on iPhone" : "Download Beta 4.6"}</span>
-        <span className="header-mobile-label">{isIOS ? "Web App" : "Get Beta 4.6"}</span>
+        <span className="header-desktop-label">{isIOS ? "Use on iPhone" : `Download ${androidRelease.displayName}`}</span>
+        <span className="header-mobile-label">{isIOS ? "Web App" : `Get ${androidRelease.displayName}`}</span>
       </a>
     </header>
   );
