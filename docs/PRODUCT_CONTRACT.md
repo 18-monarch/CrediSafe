@@ -79,6 +79,10 @@ A release is not considered production-ready until:
 
 ## Current rollout release
 
-As of 2026-12-05, Beta 4.4 (versionCode 32) records a distinct fused GPS-fix timestamp. The server's `GPS_METRICS_RULESET_V1` derives reward-bearing distance and evidence-covered duration from persisted GPS fixes; these values replace client trip summaries before XP eligibility is evaluated. Beta 4.3 trips lack that timestamp and must be re-recorded after upgrade.
+As of 2026-12-08, the current signed Android release is **Beta 4.7** (`2.7.0-beta.4.7`, versionCode `35`). The fused GPS-fix timestamp contract introduced in Beta 4.4 remains required: the server's `GPS_METRICS_RULESET_V1` derives reward-bearing distance and evidence-covered duration from persisted GPS fixes, not client summaries.
+
+Beta 4.7 also makes the default trip classification explicit in API requests, preventing Kotlin serialization from silently omitting `ELIGIBLE` and triggering the backend's conservative `SUSPICIOUS` fallback. The app now persists the latest sync diagnostic, distinguishes retryable failures from evidence-blocked journeys, supports repeatable retry for recoverable uploads, and refreshes verified history after server decisions. XP and reward points remain server-authoritative and idempotent; the website only reads the linked Android ledger. A historical journey missing GPS-fix timestamps cannot be repaired by retrying and may need to be re-recorded.
+
+The signed Beta 4.7 installer is published on the website download page and GitHub Releases. It retains the same application ID and signing certificate as Beta 4.6, so it can be installed as an in-place update without uninstalling or clearing local data.
 
 The website account-link bridge and Supabase least-privilege contract are implemented; the reviewed Supabase migrations have been applied to production. Production acceptance is still pending a real device journey through Render/Neon/website and a successful Owner MFA/AAL2 admin session. A checksum proves payload integrity, not physical sensor authenticity; device attestation and independent real-world calibration remain separate gates.
