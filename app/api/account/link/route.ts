@@ -15,7 +15,7 @@ const schema = z.object({
 });
 
 function apiBaseUrl() {
-  const value = (process.env.CREDISAFE_API_URL ?? "https://credisafeandroid.onrender.com").trim().replace(/\\/+$/, "");
+  const value = (process.env.CREDISAFE_API_URL ?? "https://credisafeandroid.onrender.com").trim().replace(/\/+$/, "");
   const parsed = new URL(value);
   if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") {
     throw new Error("CREDISAFE_API_URL must use HTTPS in production.");
