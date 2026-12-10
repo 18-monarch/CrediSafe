@@ -100,11 +100,11 @@ Browser GPS, seeded data, simulation or manually edited balances do not satisfy 
 - [x] Website CI and Android CI passed on latest audited commits.
 - [x] Website linked-account read path fails closed and reads Android API.
 - [x] Website browser GPS preview and reward route do not write authoritative trips, XP or points.
-- [ ] Real Android journey has not yet been completed and verified end to end.
+- [ ] Real Android Beta 4.9 retry/recheck has not yet been completed and verified end to end.
 - [x] Supabase production security alignment and Auth/profile reconciliation are applied and verified.
 - [x] Supabase historical migration baseline is reconciled and recorded.
 - [ ] Real Owner MFA/AAL2 login and actual Admin mutation/audit acceptance are pending.
-- [ ] Render health-check path is unconfigured; production alerting, backup-restore testing and operational SLOs remain pending.
+- [x] Render health-check path `/health` is configured. [ ] Production alerting, backup-restore testing and operational SLOs remain pending.
 
 **Release decision (2026-12-05):** core code, Neon ledger contract, Supabase security and signed Beta 4.4 are deployed. This is still a controlled pilot, not unrestricted real-world acceptance. The missing proof is a genuine Beta 4.4 device journey through Render → Neon → linked website plus a real Owner MFA/AAL2 admin action. Play Integrity/device attestation, independently labelled journey calibration, health checks, backups and monitoring also remain before broader rollout.
 
@@ -113,16 +113,28 @@ Browser GPS, seeded data, simulation or manually edited balances do not satisfy 
 
 | Layer | Verified state |
 |---|---|
-| Website | Vercel Production `READY` at commit `90316ea8`; all Android download surfaces use signed Beta 4.8 |
-| Android | Signed Beta 4.8 published; versionCode 36; APK signing certificate matches Beta 4.7 |
-| Backend | Render deployment `LIVE` at commit `bf6f55a8`; resumable telemetry, durable HMAC account bridge and shared vehicle APIs deployed |
-| Neon | Telemetry chunk table and indexes applied; HMAC nonce user reference nullable; six users' aggregate XP/reward totals match their ledgers |
+| Website | Vercel Production `READY`; Android download surfaces target signed Beta 4.9 |
+| Android | Signed Beta 4.9 published; versionCode 37; APK signing certificate matches Beta 4.8 |
+| Backend | Render deployment `LIVE` at commit `60742ff4`; reward-ledger conflict fix, GPS ruleset v2 and authenticated safe recheck deployed |
+| Neon | Telemetry chunk table and indexes applied; HMAC nonce nullable; reward-ledger conflict-target unique index verified; no duplicate ledger keys |
 | Supabase | Six repository migration versions recorded; access-contract migration applied and privilege checks passed |
 | Admin | One active OWNER membership in Neon; MFA/AAL2 session not yet proven |
-| Real-device acceptance | Still pending a genuine Beta 4.8 journey, vehicle reconciliation and website link check-in on a physical phone |
+| Real-device acceptance | Still pending a genuine Beta 4.9 retry + recheck on a physical phone, vehicle reconciliation and website link check-in |
 
-The Supabase dashboard reports leaked-password protection disabled. Enable this Auth setting before inviting additional users. The Render service is Free-plan/single-instance and currently has no configured health-check path. The repository contains no verified production backup/restore or alerting exercise.
+The Supabase dashboard reports leaked-password protection disabled. Enable this Auth setting before inviting additional users. Render's `/health` check is configured, but the service remains Free-plan/single-instance. The repository contains no verified production backup/restore or alerting exercise.
 
 ## Beta 4.4 compatibility
 
 Beta 4.4 is the minimum Android version for `GPS_METRICS_RULESET_V1`. It persists `locationTimestampMs` separately from the sensor sample clock. Trips recorded by Beta 4.3 do not contain this GPS-fix timestamp and cannot be retrospectively verified for XP; update the app and record a new journey. Install over the existing app without uninstalling or clearing local storage.
+
+
+## Trip verification reliability repair — 2026-12-10
+
+- [x] Diagnosed production HTTP 500 from PostgreSQL SQLSTATE `42P10` at `write_reward_ledger`: the existing partial unique index was not inferable from the application's `ON CONFLICT (trip_id, activity_type)` statement.
+- [x] Applied and verified the matching full unique index `idx_reward_trip_activity_conflict_target` in production Neon; no duplicate non-null trip/activity keys existed before applying it.
+- [x] Deployed the backend fix with Beta 4.9 source. The 8 Dec journey remains locally retryable; re-sending already-stored telemetry acknowledges completion instead of replacing or duplicating the asset.
+- [x] Corrected GPS sample-coverage calculation so high-rate IMU-only records do not dilute GPS-fix coverage.
+- [x] Keeps the 15-second segment cutoff for reward-bearing distance/time. Gaps from 15 to 60 seconds remain diagnostic only if total GPS temporal coverage is at least 70%; gaps over 60 seconds and low aggregate coverage still block rewards.
+- [x] Persists final eligibility classification, verified telemetry quality and GPS integrity flags so trip history agrees with the server decision.
+- [x] Adds authenticated re-verification for older rejected trips only where no XP/reward ledger entries exist; an existing award cannot be replayed.
+- [ ] Physical-device acceptance of the 8 Dec retry and 10 Dec recheck remains pending. Only real Android API/Neon results can confirm those two journeys.

@@ -21,7 +21,7 @@ export default function AndroidDownloadPage() {
           More reliable journeys with <span className="text-emerald-300">{androidRelease.displayName}.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-          {androidRelease.displayName} improves core Android/API reliability. GPS and sensor evidence is uploaded in bounded, checksummed chunks, so longer journeys no longer depend on one oversized request. Trip verification remains transactional and server-authoritative, while the app now shows useful failure references and supports retries for recoverable sync errors.
+          {androidRelease.displayName} fixes repeated journey-finalization failures and false GPS-evidence rejections. It keeps reward writes transactional, calculates GPS coverage from GPS-bearing records rather than mixed-rate sensor samples, and adds a guarded recheck for older rejected journeys that have no issued rewards.
         </p>
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-6 sm:p-8" aria-labelledby="download-heading">
@@ -67,13 +67,19 @@ export default function AndroidDownloadPage() {
               <li>• Refreshes trip history and verified reward progress after sync.</li>
               <li>• Reuses the same trip ID and chunk indexes on retries; it does not create client-side XP or rewards.</li>
               <li>• Synchronizes vehicles with the linked website account through shared Neon records.</li>
+              <li>• Fixes the PostgreSQL reward-ledger conflict that caused journey completion to fail with HTTP 500.</li>
+              <li>• Calculates GPS coverage from GPS-bearing fixes rather than the higher-rate mixed GPS/IMU sample stream.</li>
+              <li>• Excludes GPS-gap segments from rewarded distance/time; short gaps are diagnostic only when aggregate coverage is sound, while gaps over 60 seconds remain blocking.</li>
+              <li>• Persists the server's final eligibility classification, telemetry quality and GPS integrity reasons for accurate history.</li>
+              <li>• Adds an authenticated recheck action for old rejected trips only when no XP or reward ledger exists.</li>
+              <li>• Keeps telemetry-chunk and driving-event retries idempotent; confirmed awards cannot be duplicated.</li>
               <li>• Improves MapLibre lifecycle handling and adds a visible map retry state.</li>
             </ul>
           </div>
           <div className="rounded-2xl border border-white/10 p-6">
             <h2 className="text-lg font-semibold">Install safely</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Install over Beta 4.7. Do not uninstall the previous app or clear its storage; your locally saved journeys and pending uploads are stored on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
+              Install over Beta 4.8. Do not uninstall the previous app or clear its storage; your locally saved journeys and pending uploads are stored on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
             </p>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               After installation, open the app, sign in and check Trip History. Retry journeys shown as Pending or Failed.
@@ -95,7 +101,7 @@ export default function AndroidDownloadPage() {
           </a>
           {" · "}
           <a href={androidRelease.previousReleaseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-            Previous Beta 4.7 release
+            Previous Beta 4.8 release
           </a>
         </p>
       </div>
