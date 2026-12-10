@@ -27,7 +27,7 @@ The Next.js website remains an account companion for profile, vehicle details, v
 
 Website sign-in currently remains on Supabase Auth, while Android sign-in remains on the Android API. The user explicitly links these two identities by authenticating the Android account from the signed-in website and consenting to import website profile/vehicle details.
 
-The API stores a unique mapping from Supabase subject UUID to Android user UUID. Every subsequent website-to-Android API call is made by the Next.js server using a device-bound Android session in a Secure, HttpOnly cookie and a signed short-lived request proof. The browser never receives Android access or refresh tokens.
+The API stores a unique mapping from Supabase subject UUID to Android user UUID. After one-time explicit linking, each website-to-Android request is signed by the Next.js server with a short-lived HMAC proof and resolved against that durable Neon mapping. No Android access token, refresh token or browser cookie is needed for later website requests; the temporary Android login session used for initial linking is revoked after success.
 
 - Matching emails never merge accounts.
 - Existing Android profile fields are preserved; blank fields may be filled from website data.
@@ -49,7 +49,7 @@ Android app ── GPS + motion evidence ──> CrediSafe API ──> Neon
                                               │
 Website browser ── Supabase sign-in ──> Next.js server
                                               │
-                                HttpOnly Android session + HMAC proof
+                                Durable Neon account mapping + HMAC proof
                                               │
                                               └────────> CrediSafe API /v1/web/*
                                                            │

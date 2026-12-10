@@ -3,7 +3,7 @@ import { createWebLinkSignature } from "@/lib/server/webBridgeSignature";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
-import { clearLinkedAndroidSession, readLinkedAndroidSession, requestCrediSafeApi, revokeLinkedAndroidSession, saveLinkedAndroidSession, type LinkedAndroidSession } from "@/lib/server/credisafeApi";
+import { requestCrediSafeApi, unlinkCrediSafeAccount } from "@/lib/server/credisafeApi";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +23,10 @@ function apiBaseUrl() {
   return value;
 }
 
+function csrfAllowed(request: Request) {
+  const origin = request.headers.get("origin");
+  return Boolean(origin && origin === new URL(request.url).origin);
+}
 
 export async function GET() {
   const auth = await requireUser();
@@ -30,18 +34,34 @@ export async function GET() {
     return NextResponse.json({ error: auth.error ?? "Authentication required." }, { status: auth.status });
   }
 
-  // This reads only the signed, httpOnly bridge cookie. It does not claim that
-  // the Android API is reachable; /api/mvp is responsible for live sync status.
-  const session = await readLinkedAndroidSession(auth.user.id);
-  return NextResponse.json(
-    { linked: Boolean(session) },
-    { headers: { "Cache-Control": "private, no-store" } },
-  );
+  try {
+    const status = await requestCrediSafeApi(auth.user.id, "/web/status");
+    const body = await status.response?.json().catch(() => ({}));
+    if (!status.response?.ok) {
+      return NextResponse.json(
+        { error: body?.error?.message ?? "The account connection service is temporarily unavailable." },
+        { status: status.response?.status ?? 503, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+    return NextResponse.json(
+      {
+        linked: body.linked === true,
+        linkedAt: body.linkedAt ?? null,
+        importedVehicleCount: Number(body.importedVehicleCount ?? 0),
+      },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch (error) {
+    console.error("[account/link/status] unavailable", { name: error instanceof Error ? error.name : typeof error });
+    return NextResponse.json(
+      { error: "The account connection service is temporarily unavailable." },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
 }
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) {
+  if (!csrfAllowed(request)) {
     return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
   }
 
@@ -50,21 +70,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: auth.error ?? "Authentication required." }, { status: auth.status });
   }
 
-  // If this website account already has a working Android link, keep it.
-  // Never ask for Android credentials again just because the user revisited
-  // the connect screen or signed out of the website account.
+  // Check the durable Neon mapping first. Reopening this page or signing in
+  // again to the same website account never asks for Android credentials twice.
   try {
-    const existing = await requestCrediSafeApi(auth.user.id, "/web/me");
-    if (existing.linked && existing.response?.ok) {
+    const status = await requestCrediSafeApi(auth.user.id, "/web/status");
+    const statusBody = await status.response?.json().catch(() => ({}));
+    if (!status.response?.ok) {
+      return NextResponse.json(
+        { error: statusBody?.error?.message ?? "The account connection service is unavailable. No credentials are needed until the service recovers." },
+        { status: status.response?.status ?? 503 },
+      );
+    }
+    if (statusBody?.linked === true) {
       return NextResponse.json({
         linked: true,
         alreadyLinked: true,
+        linkedAt: statusBody.linkedAt ?? null,
         message: "Your Android account is already connected. No reconnection is needed.",
       }, { headers: { "Cache-Control": "private, no-store" } });
     }
-  } catch {
-    // A temporary API outage should not destroy the saved link. If the user
-    // explicitly submits credentials, continue through the recovery flow.
+  } catch (error) {
+    console.error("[account/link/check] unavailable", { name: error instanceof Error ? error.name : typeof error });
+    return NextResponse.json({ error: "The account connection service is temporarily unavailable. Please retry later." }, { status: 503 });
   }
 
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
@@ -73,32 +100,33 @@ export async function POST(request: Request) {
   }
 
   const secret = process.env.CREDISAFE_WEB_LINK_SECRET ?? "";
-  if (!secret || secret.length < 32) {
+  if (secret.length < 32) {
     return NextResponse.json({ error: "Account linking is not enabled on this deployment. Configure the secure website/API bridge first." }, { status: 503 });
   }
 
+  const profileResult = await auth.supabase
+    .from("profiles")
+    .select("full_name,city")
+    .eq("id", auth.user.id)
+    .maybeSingle();
+  if (profileResult.error || !profileResult.data) {
+    return NextResponse.json({ error: "Your website profile could not be loaded for migration." }, { status: 409 });
+  }
+
+  const vehiclesResult = await auth.supabase
+    .from("vehicles")
+    .select("id,registration_number,make_model,vehicle_type,is_primary")
+    .eq("user_id", auth.user.id)
+    .order("is_primary", { ascending: false })
+    .order("created_at", { ascending: true });
+  if (vehiclesResult.error || (vehiclesResult.data?.length ?? 0) > 20) {
+    return NextResponse.json({ error: "Vehicle data could not be reconciled safely. Resolve duplicate or excess vehicle records first." }, { status: 409 });
+  }
+
+  const deviceId = randomUUID();
+  let refreshToken: string | null = null;
   try {
-    const profileResult = await auth.supabase
-      .from("profiles")
-      .select("full_name,city")
-      .eq("id", auth.user.id)
-      .maybeSingle();
-    if (profileResult.error || !profileResult.data) {
-      return NextResponse.json({ error: "Your website profile could not be loaded for migration." }, { status: 409 });
-    }
-
-    const vehiclesResult = await auth.supabase
-      .from("vehicles")
-      .select("id,registration_number,make_model,vehicle_type,is_primary")
-      .eq("user_id", auth.user.id)
-      .order("is_primary", { ascending: false })
-      .order("created_at", { ascending: true });
-    if (vehiclesResult.error || (vehiclesResult.data?.length ?? 0) > 20) {
-      return NextResponse.json({ error: "Vehicle data could not be reconciled safely. Resolve duplicate or excess vehicle records first." }, { status: 409 });
-    }
-
-    const deviceId = randomUUID();
-    const loginResponse = await fetch(`${apiBaseUrl().replace(/\/+$/, "")}/v1/auth/session`, {
+    const loginResponse = await fetch(`${apiBaseUrl()}/v1/auth/session`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -110,7 +138,16 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
     const loginBody = await loginResponse.json().catch(() => ({}));
-    if (!loginResponse.ok || !loginBody.accessToken || !loginBody.refreshToken || !loginBody.userId) {
+    refreshToken = typeof loginBody.refreshToken === "string" ? loginBody.refreshToken : null;
+    if (!loginResponse.ok || !loginBody.accessToken || !refreshToken || !loginBody.userId) {
+      if (refreshToken) {
+        await fetch(`${apiBaseUrl()}/v1/auth/logout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceId, refreshToken }),
+          cache: "no-store",
+        }).catch(() => undefined);
+      }
       const message = loginBody?.error?.message ?? "Android account authentication failed.";
       return NextResponse.json({ error: message }, { status: loginResponse.status || 502 });
     }
@@ -137,7 +174,7 @@ export async function POST(request: Request) {
       nonce,
       body,
     });
-    const linkResponse = await fetch(`${apiBaseUrl().replace(/\/+$/, "")}/v1/web/link`, {
+    const linkResponse = await fetch(`${apiBaseUrl()}/v1/web/link`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -155,44 +192,52 @@ export async function POST(request: Request) {
       await fetch(`${apiBaseUrl()}/v1/auth/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId, refreshToken: loginBody.refreshToken }),
+        body: JSON.stringify({ deviceId, refreshToken }),
         cache: "no-store",
       }).catch(() => undefined);
       return NextResponse.json({ error: linkBody?.error?.message ?? "Account linking could not be completed." }, { status: linkResponse.status || 502 });
     }
 
-    const session: LinkedAndroidSession = {
-      supabaseUserId: auth.user.id,
-      androidUserId: String(loginBody.userId),
-      deviceId,
-      accessToken: String(loginBody.accessToken),
-      refreshToken: String(loginBody.refreshToken),
-      accessExpiresAt: Date.now() + Number(loginBody.expiresIn ?? 43_200) * 1000 - 30_000,
-    };
-    await saveLinkedAndroidSession(session);
+    // The durable Neon mapping is now the authority. Revoke this temporary
+    // device-bound login; later requests use HMAC + mapping, not a saved token.
+    await fetch(`${apiBaseUrl()}/v1/auth/logout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deviceId, refreshToken }),
+      cache: "no-store",
+    }).catch(() => undefined);
 
     return NextResponse.json({
       linked: true,
       importedVehicleCount: Number(linkBody.importedVehicleCount ?? 0),
-      message: "Your website and Android CrediSafe accounts are now linked. Verified driving progress is read from Android's authoritative server ledger.",
+      message: "Your CrediSafe accounts are connected. The connection is saved to your account; sign-out and sign-in will not require relinking.",
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    // Do not log credentials, tokens, account email or request payload.
+    if (refreshToken) {
+      await fetch(`${apiBaseUrl()}/v1/auth/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId, refreshToken }),
+        cache: "no-store",
+      }).catch(() => undefined);
+    }
     console.error("[account/link] bridge unavailable", { name: error instanceof Error ? error.name : typeof error });
     return NextResponse.json({ error: "The CrediSafe account service is temporarily unavailable. Please retry later." }, { status: 503 });
   }
 }
 
 export async function DELETE(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) {
+  if (!csrfAllowed(request)) {
     return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
   }
   const auth = await requireUser();
-  if (auth.user) {
-    await revokeLinkedAndroidSession(auth.user.id).catch(() => clearLinkedAndroidSession());
-  } else {
-    await clearLinkedAndroidSession();
+  if (auth.error || !auth.user) {
+    return NextResponse.json({ error: auth.error ?? "Authentication required." }, { status: auth.status });
   }
-  return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
+  try {
+    await unlinkCrediSafeAccount(auth.user.id);
+    return NextResponse.json({ success: true, linked: false }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not disconnect the Android account." }, { status: 503 });
+  }
 }

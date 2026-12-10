@@ -36,4 +36,10 @@ test("website HMAC binds method, path, subject, nonce and payload", () => {
   assert.notEqual(expected, createWebRequestSignature({ ...input, subject: "40000000-0000-4000-8000-000000000001", method: "GET", path: "/v1/web/me", body: {} }));
   assert.notEqual(expected, createWebRequestSignature({ ...input, nonce: "50000000-0000-4000-8000-000000000001", method: "GET", path: "/v1/web/me", body: {} }));
   assert.notEqual(expected, createWebRequestSignature({ ...input, body: { changed: true }, method: "GET", path: "/v1/web/me" }));
+  const durableStatus = createWebRequestSignature({ ...input, method: "GET", path: "/v1/web/status", body: {} });
+  assert.notEqual(expected, durableStatus);
+  assert.notEqual(
+    durableStatus,
+    createWebRequestSignature({ ...input, method: "DELETE", path: "/v1/web/link", body: {} }),
+  );
 });
