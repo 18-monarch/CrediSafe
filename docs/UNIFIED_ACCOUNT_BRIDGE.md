@@ -33,9 +33,9 @@ No trip, telemetry sample, XP award or reward-ledger entry is copied during acco
 4. The Next.js server authenticates to the Android API via `POST /v1/auth/session`. Passwords are not stored in the website database, browser storage or logs.
 5. The website server signs the import payload with HMAC-SHA256 over method, path, Supabase subject, timestamp, one-time nonce and SHA-256 body digest.
 6. The Android API independently verifies the Android access token, signature, time window, nonce, uniqueness and account-link constraints inside a transaction.
-7. The Android API returns a successful link only after the map and import are committed.
-8. Android access and refresh tokens are stored only in a Secure, HttpOnly, SameSite=Lax cookie. Browser JavaScript never receives them.
-9. Subsequent server-to-server reads and writes are individually signed and checked against the active account mapping. Token refresh remains server-side and uses the Android device-bound refresh session.
+7. The Android API returns a successful link only after the durable Neon mapping and profile/vehicle import are committed.
+8. The website immediately revokes the temporary Android device-bound session used for the one-time authentication. It does not retain Android access tokens, refresh tokens or a browser cookie.
+9. Every later website-to-Android call is independently signed with a short-lived HMAC proof. The API resolves the Android user ID from the active Supabase-subject mapping in Neon and checks a one-time nonce. The browser never receives Android credentials, and a new browser/device can use the same saved account link.
 
 The link flow does not silently create a new Android account when an email is mistyped. Creating a new Android account requires an explicitly provided display name. Guest-only Android accounts may need to be upgraded on their original Android installation before they can be linked.
 
@@ -51,9 +51,11 @@ The website never writes XP or reward points. It can display authoritative XP an
 
 ## Android API endpoints
 
-All `/v1/web/*` endpoints require an Android bearer token and a signed website-server assertion:
+All `/v1/web/*` account-data endpoints require a signed website-server assertion. Only initial `POST /v1/web/link` also requires the temporary Android bearer token:
 
 - `POST /v1/web/link`: explicit one-time account mapping and additive profile/vehicle import.
+- `GET /v1/web/status`: HMAC-authenticated read of whether the website subject already has an active mapping; works before linking and after sign-in on another browser.
+- `DELETE /v1/web/link`: explicitly revoke the durable mapping; normal sign-out never calls it.
 - `GET /v1/web/me`: linked profile, vehicles, validated trips, verified progress and bounded ledger summaries.
 - `PATCH /v1/web/profile`: edit linked profile fields.
 - `POST /v1/web/vehicles`: add linked vehicle details.
@@ -103,14 +105,17 @@ Do not delete Supabase tables, disable Supabase Auth or alter old migrations in 
 - The same Supabase account cannot link to a different Android user while active.
 - The same Android account cannot be linked to a second active Supabase subject.
 - Invalid, stale, tampered and replayed HMAC proofs are rejected.
-- A different Supabase subject cannot read or write through an Android session cookie.
+- A different Supabase subject cannot read or write through another subject's HMAC mapping.
+- Website sign-out/sign-in preserves the durable mapping and does not ask for Android credentials again.
+- A new browser can read the mapping after website sign-in without importing Android tokens or copying a cookie.
+- Explicit Disconnect revokes the mapping; a subsequent connection requires fresh Android authentication.
 - Repeating a vehicle import does not create duplicates.
 - Existing Android profile values are preserved; blank fields can be filled from the website profile.
 - Website-imported vehicles remain `UNVERIFIED`.
 - Only `VALIDATED` trips appear; interrupted, rejected, pending and discarded trips do not.
 - Website XP/reward totals match the canonical Android ledger before and after link; linking creates no ledger rows.
 - Linked API outage produces an explicit unavailable state, not a Supabase fallback presented as verified data.
-- Android refresh token rotation and sign-out revocation work.
+- The temporary Android session used during initial account linking is revoked after the mapping is committed.
 - Beta installs over the preceding signed beta without uninstalling or clearing storage.
 
 ## Rollback
