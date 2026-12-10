@@ -21,7 +21,7 @@ export default function AndroidDownloadPage() {
           More reliable journeys with <span className="text-emerald-300">{androidRelease.displayName}.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-          {androidRelease.displayName} improves cloud trip synchronization and makes the server's decision visible on the phone. It fixes an upload-contract issue that could cause a default eligible trip classification to be omitted, and adds clearer Pending, Syncing, Failed and Blocked diagnostics with retry support for recoverable failures.
+          {androidRelease.displayName} improves core Android/API reliability. GPS and sensor evidence is uploaded in bounded, checksummed chunks, so longer journeys no longer depend on one oversized request. Trip verification remains transactional and server-authoritative, while the app now shows useful failure references and supports retries for recoverable sync errors.
         </p>
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-6 sm:p-8" aria-labelledby="download-heading">
@@ -60,16 +60,20 @@ export default function AndroidDownloadPage() {
             <h2 className="text-lg font-semibold">What changed</h2>
             <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-300">
               <li>• Explicitly sends the trip classification expected by the Android API.</li>
+              <li>• Uploads long GPS and sensor journeys in resumable, checksummed chunks instead of one oversized request.</li>
+              <li>• Shows safe server error references for failed verification, without exposing raw SQL.</li>
               <li>• Persists and displays the last synchronization error.</li>
               <li>• Distinguishes retryable failures from journeys blocked by missing evidence.</li>
               <li>• Refreshes trip history and verified reward progress after sync.</li>
-              <li>• Reuses the same trip ID on retries; it does not create client-side XP or rewards.</li>
+              <li>• Reuses the same trip ID and chunk indexes on retries; it does not create client-side XP or rewards.</li>
+              <li>• Synchronizes vehicles with the linked website account through shared Neon records.</li>
+              <li>• Improves MapLibre lifecycle handling and adds a visible map retry state.</li>
             </ul>
           </div>
           <div className="rounded-2xl border border-white/10 p-6">
             <h2 className="text-lg font-semibold">Install safely</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Install over Beta 4.6. Do not uninstall the previous app or clear its storage; your locally saved journeys and pending uploads are stored on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
+              Install over Beta 4.7. Do not uninstall the previous app or clear its storage; your locally saved journeys and pending uploads are stored on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
             </p>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               After installation, open the app, sign in and check Trip History. Retry journeys shown as Pending or Failed.
@@ -91,7 +95,7 @@ export default function AndroidDownloadPage() {
           </a>
           {" · "}
           <a href={androidRelease.previousReleaseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-            Previous Beta 4.6 release
+            Previous Beta 4.7 release
           </a>
         </p>
       </div>
