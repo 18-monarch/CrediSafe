@@ -6,6 +6,7 @@ import { Award, ArrowRight, CarFront, History, Link2, Route, ShieldCheck, Trophy
 import { formatDate, formatDuration } from "@/components/mvp/Formatters";
 import { useMvp } from "@/components/mvp/MvpProvider";
 import { LoadingState, MetricCard, PageHeader } from "@/components/mvp/UI";
+import { androidRelease } from "@/lib/androidRelease";
 
 function StepCard({ complete, title, detail }: { complete: boolean; title: string; detail: string }) {
   return (
@@ -140,7 +141,7 @@ export default function DashboardPage() {
                 ? "Android " + snapshot.androidApp.versionName + " · version code " + snapshot.androidApp.versionCode
                 : backendUnavailable
                   ? "Waiting until the backend can be reached."
-                  : "Update to Beta 4.6, open the app and sign in."}
+                  : "Update to " + androidRelease.displayName + ", open the app and sign in."}
             />
             <StepCard
               complete={verifiedTripCount > 0}
@@ -154,7 +155,7 @@ export default function DashboardPage() {
             {backendUnavailable ? (
               <button className="mvp-button primary" onClick={() => refresh().catch(() => undefined)} disabled={refreshing}><RefreshCw size={16} /> {refreshing ? "Retrying…" : "Retry sync"}</button>
             ) : !snapshot.androidApp ? (
-              <Link className="mvp-button primary" href="/download/android"><Smartphone size={16} /> Get Android Beta 4.6</Link>
+              <Link className="mvp-button primary" href="/download/android"><Smartphone size={16} /> Get Android {androidRelease.displayName}</Link>
             ) : (
               <Link className="mvp-button primary" href="/app/trips"><History size={16} /> View verified journeys</Link>
             )}
