@@ -109,17 +109,17 @@ Browser GPS, seeded data, simulation or manually edited balances do not satisfy 
 **Release decision (2026-12-05):** core code, Neon ledger contract, Supabase security and signed Beta 4.4 are deployed. This is still a controlled pilot, not unrestricted real-world acceptance. The missing proof is a genuine Beta 4.4 device journey through Render → Neon → linked website plus a real Owner MFA/AAL2 admin action. Play Integrity/device attestation, independently labelled journey calibration, health checks, backups and monitoring also remain before broader rollout.
 
 
-## Current deployed release evidence (2026-12-05)
+## Current deployed release evidence (2026-12-10)
 
 | Layer | Verified state |
 |---|---|
-| Website | Vercel Production `READY` at commit `72dfe8aa`; download page points to signed Beta 4.4 |
-| Android | Signed Beta 4.4 published; versionCode 32 |
-| Backend | Render deployment `LIVE` at commit `459692e9` |
-| Neon | XP progression migration applied; ledger columns and idempotency indexes verified |
+| Website | Vercel Production `READY` at commit `90316ea8`; all Android download surfaces use signed Beta 4.8 |
+| Android | Signed Beta 4.8 published; versionCode 36; APK signing certificate matches Beta 4.7 |
+| Backend | Render deployment `LIVE` at commit `bf6f55a8`; resumable telemetry, durable HMAC account bridge and shared vehicle APIs deployed |
+| Neon | Telemetry chunk table and indexes applied; HMAC nonce user reference nullable; six users' aggregate XP/reward totals match their ledgers |
 | Supabase | Six repository migration versions recorded; access-contract migration applied and privilege checks passed |
 | Admin | One active OWNER membership in Neon; MFA/AAL2 session not yet proven |
-| Real-device acceptance | Not yet completed |
+| Real-device acceptance | Still pending a genuine Beta 4.8 journey, vehicle reconciliation and website link check-in on a physical phone |
 
 The Supabase dashboard reports leaked-password protection disabled. Enable this Auth setting before inviting additional users. The Render service is Free-plan/single-instance and currently has no configured health-check path. The repository contains no verified production backup/restore or alerting exercise.
 
