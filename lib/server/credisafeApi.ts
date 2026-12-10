@@ -4,7 +4,7 @@ import { createWebRequestSignature } from "@/lib/server/webBridgeSignature";
 const DEFAULT_API_URL = "https://credisafeandroid.onrender.com";
 
 function apiBaseUrl() {
-  const value = (process.env.CREDISAFE_API_URL ?? DEFAULT_API_URL).trim().replace(/\\/+$/, "");
+  const value = (process.env.CREDISAFE_API_URL ?? DEFAULT_API_URL).trim().replace(/\/+$/, "");
   const parsed = new URL(value);
   if (parsed.protocol !== "https:" && process.env.NODE_ENV === "production") {
     throw new Error("CREDISAFE_API_URL must use HTTPS in production.");
