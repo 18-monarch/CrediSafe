@@ -81,9 +81,9 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       setReady(true);
       setMessage(null);
     } catch (error) {
-      // Keep account-link state separate from API availability. A successful link
-      // is stored in a signed httpOnly cookie, so it can still be confirmed while
-      // the Android API is temporarily offline.
+      // Keep the durable Neon account-link state separate from API availability.
+      // The signed status request can confirm that the link still exists even
+      // when the verified-progress endpoint is temporarily unavailable.
       let accountLinked = false;
       try {
         const linkStatusResponse = await fetch("/api/account/link", { cache: "no-store" });
@@ -118,7 +118,7 @@ export function MvpProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     refresh().catch((error) => {
-      // refresh() already preserves the website profile and recovers the signed
+      // refresh() already preserves the website profile and recovers the durable
       // Android-link state. Do not overwrite that result with an empty snapshot.
       setMessage(error instanceof Error ? error.message : "Could not load CrediSafe account data.");
       setReady(true);
