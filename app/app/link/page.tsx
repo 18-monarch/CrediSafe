@@ -96,7 +96,17 @@ export default function AccountLinkPage() {
         action={linked ? <Link className="mvp-button primary" href="/app/dashboard">Open dashboard <ArrowRight size={17} /></Link> : undefined}
       />
 
-      {linked ? (
+      {!linked && backendUnavailable ? (
+        <section className="mvp-panel">
+          <span className="mvp-eyebrow">Account link status unavailable</span>
+          <h2>We couldn't verify your saved connection.</h2>
+          <p>The Android account may already be linked. A temporary API or network issue is not a reason to enter your Android password again. Retry the status check; reconnect only when CrediSafe confirms that no link exists.</p>
+          <div className="mvp-button-row">
+            <button className="mvp-button primary" type="button" onClick={() => refresh().catch(() => undefined)}>Retry connection check</button>
+            <Link className="mvp-button secondary" href="/app/dashboard">Return to dashboard</Link>
+          </div>
+        </section>
+      ) : linked ? (
         <section className="mvp-link-layout">
           <article className="mvp-panel mvp-link-connected">
             <div className="mvp-link-state">
