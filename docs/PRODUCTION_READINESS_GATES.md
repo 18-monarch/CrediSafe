@@ -100,11 +100,11 @@ Browser GPS, seeded data, simulation or manually edited balances do not satisfy 
 - [x] Website CI and Android CI passed on latest audited commits.
 - [x] Website linked-account read path fails closed and reads Android API.
 - [x] Website browser GPS preview and reward route do not write authoritative trips, XP or points.
-- [ ] Real Android journey has not yet been completed and verified end to end.
+- [ ] Real Android Beta 4.9 retry/recheck has not yet been completed and verified end to end.
 - [x] Supabase production security alignment and Auth/profile reconciliation are applied and verified.
 - [x] Supabase historical migration baseline is reconciled and recorded.
 - [ ] Real Owner MFA/AAL2 login and actual Admin mutation/audit acceptance are pending.
-- [ ] Render health-check path is unconfigured; production alerting, backup-restore testing and operational SLOs remain pending.
+- [x] Render health-check path `/health` is configured. [ ] Production alerting, backup-restore testing and operational SLOs remain pending.
 
 **Release decision (2026-12-05):** core code, Neon ledger contract, Supabase security and signed Beta 4.4 are deployed. This is still a controlled pilot, not unrestricted real-world acceptance. The missing proof is a genuine Beta 4.4 device journey through Render → Neon → linked website plus a real Owner MFA/AAL2 admin action. Play Integrity/device attestation, independently labelled journey calibration, health checks, backups and monitoring also remain before broader rollout.
 
@@ -113,7 +113,7 @@ Browser GPS, seeded data, simulation or manually edited balances do not satisfy 
 
 | Layer | Verified state |
 |---|---|
-| Website | Vercel Production `READY` at commit `90316ea8`; Android download surfaces now target signed Beta 4.9 |
+| Website | Vercel Production `READY`; Android download surfaces target signed Beta 4.9 |
 | Android | Signed Beta 4.9 published; versionCode 37; APK signing certificate matches Beta 4.8 |
 | Backend | Render deployment `LIVE` at commit `60742ff4`; reward-ledger conflict fix, GPS ruleset v2 and authenticated safe recheck deployed |
 | Neon | Telemetry chunk table and indexes applied; HMAC nonce nullable; reward-ledger conflict-target unique index verified; no duplicate ledger keys |
@@ -121,7 +121,7 @@ Browser GPS, seeded data, simulation or manually edited balances do not satisfy 
 | Admin | One active OWNER membership in Neon; MFA/AAL2 session not yet proven |
 | Real-device acceptance | Still pending a genuine Beta 4.9 retry + recheck on a physical phone, vehicle reconciliation and website link check-in |
 
-The Supabase dashboard reports leaked-password protection disabled. Enable this Auth setting before inviting additional users. The Render service is Free-plan/single-instance and currently has no configured health-check path. The repository contains no verified production backup/restore or alerting exercise.
+The Supabase dashboard reports leaked-password protection disabled. Enable this Auth setting before inviting additional users. Render's `/health` check is configured, but the service remains Free-plan/single-instance. The repository contains no verified production backup/restore or alerting exercise.
 
 ## Beta 4.4 compatibility
 
