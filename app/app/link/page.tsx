@@ -63,6 +63,28 @@ export default function AccountLinkPage() {
     }
   }
 
+  async function disconnect() {
+    if (!window.confirm("Disconnect this website account from its Android CrediSafe account? Your trip history and XP/reward ledgers will remain on Android.")) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/account/link", { method: "DELETE" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || body.linked !== false) {
+        throw new Error(body.error ?? "Could not disconnect accounts.");
+      }
+      await refresh().catch(() => undefined);
+      setEmail("");
+      setPassword("");
+      setConsent(false);
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not disconnect accounts.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <PageHeader
@@ -105,7 +127,9 @@ export default function AccountLinkPage() {
             <div className="mvp-button-row">
               <Link className="mvp-button primary" href="/app/dashboard">Continue to dashboard <ArrowRight size={17} /></Link>
               <Link className="mvp-button secondary" href="/app/trips">View trip history</Link>
+              <button className="mvp-button secondary" type="button" onClick={disconnect} disabled={busy}>Disconnect account</button>
             </div>
+            {error && <p role="alert" className="mvp-error">{error}</p>}
             <small className="mvp-form-note">The phone collects evidence. The backend validates journeys and owns XP and rewards. This website displays the confirmed result and does not create or re-award progress.</small>
           </article>
 
