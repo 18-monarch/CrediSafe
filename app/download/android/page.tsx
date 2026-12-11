@@ -21,7 +21,7 @@ export default function AndroidDownloadPage() {
           Your CrediSafe history, restored with <span className="text-emerald-300">{androidRelease.displayName}.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-          {androidRelease.displayName} restores your account's server-owned journey history after login or reinstall, including older trips beyond the latest page. It safely finalizes journeys whose GPS and sensor evidence already reached CrediSafe, without re-uploading missing handset data or creating client-side rewards. XP and reward points still come only from the server's verified decision.
+          {androidRelease.displayName} strengthens background synchronization for completed journeys. If your connection drops, recorded evidence stays on your device and eligible journeys can be retried when connectivity returns. A periodic, account-scoped recovery check helps restart work after transient failures. Trip verification, XP and reward points still come only from the server.
         </p>
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-6 sm:p-8" aria-labelledby="download-heading">
@@ -66,9 +66,13 @@ export default function AndroidDownloadPage() {
               <li>• Uploads new long GPS and sensor journeys in resumable, checksummed chunks instead of one oversized request.</li>
               <li>• Shows safe server error references for failed verification, without exposing raw SQL.</li>
               <li>• Persists and displays the last synchronization error.</li>
+              <li>• Queues a follow-up sync when a new eligible journey completes, even if another sync is already running.</li>
+              <li>• Adds a periodic, account-scoped recovery backstop for completed journeys awaiting upload or server verification.</li>
+              <li>• Ensures recovery never cancels an active synchronization or uploads evidence independently.</li>
               <li>• Distinguishes local upload, server verification pending, server retry and blocked-evidence states.</li>
               <li>• Refreshes trip history and verified reward progress after reconciliation.</li>
               <li>• Reuses the same trip ID and chunk indexes on retries; it does not create client-side XP or rewards.</li>
+              <li>• Preserves the server as the sole authority for trip verification, XP and reward points across all retry paths.</li>
               <li>• Synchronizes vehicles with the linked website account through shared Neon records.</li>
               <li>• Fixes the PostgreSQL reward-ledger conflict that caused journey completion to fail with HTTP 500.</li>
               <li>• Calculates GPS coverage from GPS-bearing fixes rather than the higher-rate mixed GPS/IMU sample stream.</li>
@@ -82,10 +86,13 @@ export default function AndroidDownloadPage() {
           <div className="rounded-2xl border border-white/10 p-6">
             <h2 className="text-lg font-semibold">Install safely</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Install over Beta 4.9. Do not uninstall the previous app or clear its storage; locally buffered recordings that have not uploaded yet remain on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
+              Install over Beta 4.10. Do not uninstall the previous app or clear its storage; locally buffered recordings that have not uploaded yet remain on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
             </p>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               After installation, sign in to the same CrediSafe account. Cloud-owned trip history is restored automatically; journeys with evidence still stored only on the old device remain available only if that device's app data was preserved.
+            </p>
+            <p className="mt-3 text-sm leading-6 text-slate-300">
+              Background recovery is best-effort: Android may defer it because of Doze, battery restrictions or system scheduling, so the six-hour interval is not an exact service guarantee. This version recovers completed journeys; it does not resume a recording interrupted before completion.
             </p>
           </div>
         </section>
@@ -104,7 +111,7 @@ export default function AndroidDownloadPage() {
           </a>
           {" · "}
           <a href={androidRelease.previousReleaseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-            Previous Beta 4.8 release
+            Previous Beta 4.10 release
           </a>
         </p>
       </div>
