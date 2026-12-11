@@ -1,4 +1,7 @@
 .mvp-root {
+  width:100%;
+  max-width:100%;
+  min-width:0;
   --mvp-bg: #f4f6f8;
   --mvp-surface: rgba(255, 255, 255, 0.92);
   --mvp-surface-solid: #ffffff;
@@ -261,6 +264,9 @@
 }
 
 @media (max-width: 860px) {
+  .mvp-root { width:100%; max-width:100%; min-width:0; overflow-x:clip; }
+  .mvp-main-column { width:100%; max-width:100%; min-width:0; flex:1 1 100%; margin-left:0; }
+  .mvp-content { width:100%; max-width:100%; min-width:0; }
   .mobile-only { display:grid !important; }
   .mvp-sidebar { transform:translateX(-104%); transition:transform .25s ease; box-shadow:20px 0 60px rgba(19,28,36,.18); }
   .mvp-sidebar.open { transform:translateX(0); }
