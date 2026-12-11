@@ -18,10 +18,10 @@ export default function AndroidDownloadPage() {
           CrediSafe Android · Signed testing release
         </div>
         <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-6xl">
-          More reliable journeys with <span className="text-emerald-300">{androidRelease.displayName}.</span>
+          Your CrediSafe history, restored with <span className="text-emerald-300">{androidRelease.displayName}.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-          {androidRelease.displayName} fixes repeated journey-finalization failures and false GPS-evidence rejections. It keeps reward writes transactional, calculates GPS coverage from GPS-bearing records rather than mixed-rate sensor samples, and adds a guarded recheck for older rejected journeys that have no issued rewards.
+          {androidRelease.displayName} restores your account's server-owned journey history after login or reinstall, including older trips beyond the latest page. It safely finalizes journeys whose GPS and sensor evidence already reached CrediSafe, without re-uploading missing handset data or creating client-side rewards. XP and reward points still come only from the server's verified decision.
         </p>
 
         <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-6 sm:p-8" aria-labelledby="download-heading">
@@ -59,19 +59,22 @@ export default function AndroidDownloadPage() {
           <div className="rounded-2xl border border-white/10 p-6">
             <h2 className="text-lg font-semibold">What changed</h2>
             <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-300">
-              <li>• Explicitly sends the trip classification expected by the Android API.</li>
-              <li>• Uploads long GPS and sensor journeys in resumable, checksummed chunks instead of one oversized request.</li>
+              <li>• Restores your complete account-owned trip history after login, app relaunch or reinstall, using the original trip IDs.</li>
+              <li>• Downloads trip history in bounded pages so accounts with more than 100 journeys are not truncated.</li>
+              <li>• Finalizes already-uploaded cloud journeys from their original server telemetry asset; no second upload is attempted.</li>
+              <li>• Keeps cloud verification retries separate from local evidence uploads and preserves local sensor/event records during reconciliation.</li>
+              <li>• Uploads new long GPS and sensor journeys in resumable, checksummed chunks instead of one oversized request.</li>
               <li>• Shows safe server error references for failed verification, without exposing raw SQL.</li>
               <li>• Persists and displays the last synchronization error.</li>
-              <li>• Distinguishes retryable failures from journeys blocked by missing evidence.</li>
-              <li>• Refreshes trip history and verified reward progress after sync.</li>
+              <li>• Distinguishes local upload, server verification pending, server retry and blocked-evidence states.</li>
+              <li>• Refreshes trip history and verified reward progress after reconciliation.</li>
               <li>• Reuses the same trip ID and chunk indexes on retries; it does not create client-side XP or rewards.</li>
               <li>• Synchronizes vehicles with the linked website account through shared Neon records.</li>
               <li>• Fixes the PostgreSQL reward-ledger conflict that caused journey completion to fail with HTTP 500.</li>
               <li>• Calculates GPS coverage from GPS-bearing fixes rather than the higher-rate mixed GPS/IMU sample stream.</li>
               <li>• Excludes GPS-gap segments from rewarded distance/time; short gaps are diagnostic only when aggregate coverage is sound, while gaps over 60 seconds remain blocking.</li>
               <li>• Persists the server's final eligibility classification, telemetry quality and GPS integrity reasons for accurate history.</li>
-              <li>• Adds an authenticated recheck action for old rejected trips only when no XP or reward ledger exists.</li>
+              <li>• Shows the recheck action only for older GPS-ruleset rejections; current-ruleset rejections remain final.</li>
               <li>• Keeps telemetry-chunk and driving-event retries idempotent; confirmed awards cannot be duplicated.</li>
               <li>• Improves MapLibre lifecycle handling and adds a visible map retry state.</li>
             </ul>
@@ -79,10 +82,10 @@ export default function AndroidDownloadPage() {
           <div className="rounded-2xl border border-white/10 p-6">
             <h2 className="text-lg font-semibold">Install safely</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Install over Beta 4.8. Do not uninstall the previous app or clear its storage; your locally saved journeys and pending uploads are stored on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
+              Install over Beta 4.9. Do not uninstall the previous app or clear its storage; locally buffered recordings that have not uploaded yet remain on the device. The release keeps the same Android application ID and signing certificate for an in-place update.
             </p>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              After installation, open the app, sign in and check Trip History. Retry journeys shown as Pending or Failed.
+              After installation, sign in to the same CrediSafe account. Cloud-owned trip history is restored automatically; journeys with evidence still stored only on the old device remain available only if that device's app data was preserved.
             </p>
           </div>
         </section>
